@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         SteamGifts Points Value (odds & cost per giveaway)
 // @namespace    http://tampermonkey.net/
-// @version      1.3.2
+// @version      1.3.3
 // @description  Odds and cost for SteamGifts giveaways. The site shows entries and not your odds —300 entries with ten copies beat 50 with one— and never what those odds are costing you in points, which is the whole question when your balance is finite. This works both out on every row and inside the giveaway, and sorts the listing by them. It reads the site's own pages and enters nothing for you. The rest is in "Learn more" and in the repository.
 // @icon         data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAADAAAAAwCAYAAABXAvmHAAAAAXNSR0IArs4c6QAAAERlWElmTU0AKgAAAAgAAYdpAAQAAAABAAAAGgAAAAAAA6ABAAMAAAABAAEAAKACAAQAAAABAAAAMKADAAQAAAABAAAAMAAAAADbN2wMAAACK0lEQVRoBe1ayUoDQRRMXC8uUYzgggi5iooXLwG/Qv/Bg1cFBf0H8SvyDRERvAgejHdBQT1ExfWgImpVSGQykOlKSHemYR5UZsnjVVX3ZDrT0+lUfWRxOA/kgCVgFRgFOhkPIC8A58AlUAIegbroxdEecAf8xhw30LcNdAP/sYu9uAsP69uqqR/DTtlDA7fQnOnCxyLAa9+3mITgORqY9U15QG+OBpYDJ3zbHU9D8Qsw5Jvyqt4Ce8BX8fSQ7ak6aWZzjeQT4ALgnYA9+An8AM0EG68fyABTAAfQPDADqFHhDN9fGx1/oOomMKJWbyGPo/4O8AU00hE8XyRH8ETUPsW7CnVglQ3wshl0pR487GXlb02R16ESx0h6UxLblPOEOvydGUM1UDJWan+CxKkaYHe6DolTNfDuWj34JE7VAG9rrkPiVA18u1YPPolTNdAB/ZXxycgbZwNG8UxIDEjNZDEp6QGLjSuVTnpAaiaLSUkPWGxcqXSce4AzJsZQDbTy8G8kNyRInKqBPgOZja8lTtXAgA2FhpoSp2qAE6muQ+JUDSy4Vg8+iVM1sIKCrqdV8kqjqQY43beuFGxTzgbqTKi1ombjgt/FcmqRgwVFNhOcpWvn5O4w6k0DrUzuHrZioBmztnOP+Bt4tc1isf49DfAlsq9xRgOnvqqH7jINXHlsgEsPUt6/6OZiigMPe2Efmp9rur1d7BF+6gkvt1mDQ5sv9WoNGLWNXG7zB+tQbrTPTOPxAAAAAElFTkSuQmCC
 // @match        https://www.steamgifts.com/*
@@ -15,7 +15,7 @@
 (function () {
     'use strict';
 
-    const SCRIPT_VERSION = '1.3.2';
+    const SCRIPT_VERSION = '1.3.3';
 
     // ------------------------------------------------------------------
     // i18n
@@ -90,7 +90,7 @@
             kwClear: 'Clear all ({n})',
             kwClearSure: 'Click again to clear',
             kwClearTip: 'Removes every keyword. Asks once before doing it.',
-            holesTip: "For blocker users. SteamGifts slots its own bundle banners and ad slots between the rows; when a blocker empties them the container keeps its reserved height and leaves a ~200px gap. Ticking this folds away the blocks where nothing is painted — ads do not count as content, since a blocked one and a served one look the same from outside. A bundle banner that does load is left alone.",
+            holesTip: "For blocker users. SteamGifts slots its own bundle banners and ad slots between the rows; when a blocker empties them the container keeps its reserved height and leaves a 150-200px gap. Ticking this folds away the blocks where nothing is painted — ads do not count as content, since a blocked one and a served one look the same from outside. A bundle banner that does load is left alone, and only the blank ad slot under it is folded.",
             aboutTitle: 'What does this script do?',
             aboutName: 'Name:',
             aboutVersion: 'Version:',
@@ -222,7 +222,7 @@
             kwClear: 'Vaciar todas ({n})',
             kwClearSure: 'Pulsa otra vez para vaciar',
             kwClearTip: 'Quita todas las palabras. Pregunta una vez antes de hacerlo.',
-            holesTip: 'Para quien use bloqueador. SteamGifts intercala entre las filas sus banners de bundles y sus huecos de anuncio; cuando un bloqueador los vacía, el contenedor conserva la altura reservada y deja un hueco de unos 200 px. Al marcarlo se pliegan los bloques donde no se pinta nada —la publicidad no cuenta como contenido, porque un anuncio bloqueado y uno servido se ven igual desde fuera—. Un banner de bundle que sí carga se queda como está.',
+            holesTip: 'Para quien use bloqueador. SteamGifts intercala entre las filas sus banners de bundles y sus huecos de anuncio; cuando un bloqueador los vacía, el contenedor conserva la altura reservada y deja un hueco de 150 a 200 px. Al marcarlo se pliegan los bloques donde no se pinta nada —la publicidad no cuenta como contenido, porque un anuncio bloqueado y uno servido se ven igual desde fuera—. Un banner de bundle que sí carga se queda como está, y solo se pliega el hueco de anuncio en blanco que lleva debajo.',
             aboutTitle: '¿Qué hace este script?',
             aboutName: 'Nombre:',
             aboutVersion: 'Versión:',
@@ -357,8 +357,16 @@
         // clase del contenedor es ofuscada y cambia en cada carga —se han
         // visto `idbknxm`, `wdisf` y `kzbjrk`—, así que no sirve para
         // reconocerlos; lo que no cambia es lo que llevan dentro: el banner de
-        // bundle de Humble/Fanatical, el hueco de anuncio de Google, o los dos.
-        promo: '.fanatical_container, ins.adsbygoogle',
+        // bundle, el hueco de anuncio de Google, o los dos.
+        //
+        // El banner cambió de clase el 2026-11-28: era `.fanatical_container`
+        // —oculto con la clase `hide` del sitio— y pasó a ser
+        // `a.bundle_container.horizontal`, visible y de Humble. El de la
+        // barra lateral es `.bundle_container.vertical`, y ese no cuelga del
+        // listado. La clase vieja se queda por si vuelve a servirse; si en
+        // unos meses no aparece en ninguna página, se puede borrar.
+        promo: '.bundle_container, .fanatical_container, ins.adsbygoogle',
+        promoAd: 'ins.adsbygoogle',
         pagination: '.pagination',
         pagResults: '.pagination__results',
         // La entrada rápida de una fila, verificada con el marcado real de una
@@ -2850,12 +2858,20 @@
     // este script, y esos banners son del sitio. Quien no use bloqueador no
     // tiene nada que plegar.
     //
-    // "No muestra nada" no es "no tiene contenido": el bloque trae el banner
+    // "No muestra nada" no es "no tiene contenido": el bloque traía el banner
     // de Fanatical entero —con su título, su fecha y su precio— pero con la
     // clase `hide` del sitio, y debajo un <div> con 25px de padding arriba y
     // abajo envolviendo el <ins> de Google. O sea que hay texto de sobra en el
     // DOM; lo que no hay es nada pintado. Por eso se mide lo que ocupa en
     // pantalla, no lo que existe en el árbol.
+    //
+    // Desde el 2026-11-28 el bloque es otro —medido en el navegador—: 254 px
+    // de alto, con el banner de Humble VISIBLE arriba (`a.bundle_container
+    // .horizontal`, 90 px más 10 de margen por cada lado, imagen de 1200 de
+    // ancho natural) y debajo un <div> sin clase de 153 px con el <ins> de
+    // Google y su iframe de 150. El bloque entero ya no se pliega, porque el
+    // banner pinta; lo que se pliega es esa parte de abajo, ver
+    // `foldEmptyBlocks()`.
     function isVisible(node) {
         if (!node.getClientRects || !node.getClientRects().length) return false;
         const r = node.getBoundingClientRect();
@@ -2932,6 +2948,31 @@
         return !!node.querySelector(SEL.promo) || !node.firstElementChild;
     }
 
+    // Pliega el nodo si no pinta nada y lo despliega si vuelve a pintar algo.
+    // Devuelve si queda plegado.
+    function foldIfEmpty(node, on) {
+        const wasFolded = node.dataset.sgpvFolded === '1';
+        const fold = on && (wasFolded ? stillShowsNothing(node) : showsNothing(node));
+        if (fold) {
+            node.dataset.sgpvFolded = '1';
+            node.style.display = 'none';
+        } else if (wasFolded) {
+            // Se devuelve a su sitio al apagar la casilla, y también si el
+            // banner acabó cargando más tarde.
+            delete node.dataset.sgpvFolded;
+            node.style.display = '';
+        }
+        return fold;
+    }
+
+    // Las partes de un bloque que llevan el anuncio: el <div> que envuelve el
+    // <ins> o, si el sitio lo pone suelto, el propio <ins>. Solo esas; el
+    // banner no entra nunca.
+    function adParts(block) {
+        return Array.from(block.children).filter(part =>
+            part.matches(SEL.promoAd) || !!part.querySelector(SEL.promoAd));
+    }
+
     function foldEmptyBlocks(list) {
         const host = list.find(g => !g.pinned && g.row.parentElement);
         if (!host) return 0;
@@ -2939,18 +2980,21 @@
         let folded = 0;
         Array.from(host.row.parentElement.children).forEach(node => {
             if (!isPromoBlock(node)) return;
-            const wasFolded = node.dataset.sgpvFolded === '1';
-            const fold = on && (wasFolded ? stillShowsNothing(node) : showsNothing(node));
-            if (fold) {
-                node.dataset.sgpvFolded = '1';
-                node.style.display = 'none';
+            if (foldIfEmpty(node, on)) {
                 folded++;
-            } else if (wasFolded) {
-                // Se devuelve a su sitio al apagar la casilla, y también si el
-                // banner acabó cargando más tarde.
-                delete node.dataset.sgpvFolded;
-                node.style.display = '';
+                return;
             }
+            // El bloque pinta algo, así que se queda; pero eso no quiere decir
+            // que no haya hueco. Desde el 2026-11-28 el banner de Humble se ve
+            // —90 px— y debajo sigue el <div> del anuncio con sus 153 px
+            // reservados: si el bloqueador lo vacía, el hueco está DENTRO de
+            // un bloque que no se puede plegar entero. Se baja un nivel y se
+            // pliega solo esa parte, con la misma regla.
+            //
+            // Se recorren también con la casilla apagada, para devolverlas.
+            adParts(node).forEach(part => {
+                if (foldIfEmpty(part, on)) folded++;
+            });
         });
         return folded;
     }
