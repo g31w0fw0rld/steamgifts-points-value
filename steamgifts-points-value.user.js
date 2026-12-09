@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         SteamGifts Points Value (odds & cost per giveaway)
 // @namespace    http://tampermonkey.net/
-// @version      1.3.4
+// @version      1.3.5
 // @description  Odds and cost for SteamGifts giveaways. The site shows entries and not your odds —300 entries with ten copies beat 50 with one— and never what those odds are costing you in points, which is the whole question when your balance is finite. This works both out on every row and inside the giveaway, and sorts the listing by them. It reads the site's own pages and enters nothing for you. The rest is in "Learn more" and in the repository.
 // @icon         data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAADAAAAAwCAYAAABXAvmHAAAAAXNSR0IArs4c6QAAAERlWElmTU0AKgAAAAgAAYdpAAQAAAABAAAAGgAAAAAAA6ABAAMAAAABAAEAAKACAAQAAAABAAAAMKADAAQAAAABAAAAMAAAAADbN2wMAAACK0lEQVRoBe1ayUoDQRRMXC8uUYzgggi5iooXLwG/Qv/Bg1cFBf0H8SvyDRERvAgejHdBQT1ExfWgImpVSGQykOlKSHemYR5UZsnjVVX3ZDrT0+lUfWRxOA/kgCVgFRgFOhkPIC8A58AlUAIegbroxdEecAf8xhw30LcNdAP/sYu9uAsP69uqqR/DTtlDA7fQnOnCxyLAa9+3mITgORqY9U15QG+OBpYDJ3zbHU9D8Qsw5Jvyqt4Ce8BX8fSQ7ak6aWZzjeQT4ALgnYA9+An8AM0EG68fyABTAAfQPDADqFHhDN9fGx1/oOomMKJWbyGPo/4O8AU00hE8XyRH8ETUPsW7CnVglQ3wshl0pR487GXlb02R16ESx0h6UxLblPOEOvydGUM1UDJWan+CxKkaYHe6DolTNfDuWj34JE7VAG9rrkPiVA18u1YPPolTNdAB/ZXxycgbZwNG8UxIDEjNZDEp6QGLjSuVTnpAaiaLSUkPWGxcqXSce4AzJsZQDbTy8G8kNyRInKqBPgOZja8lTtXAgA2FhpoSp2qAE6muQ+JUDSy4Vg8+iVM1sIKCrqdV8kqjqQY43beuFGxTzgbqTKi1ombjgt/FcmqRgwVFNhOcpWvn5O4w6k0DrUzuHrZioBmztnOP+Bt4tc1isf49DfAlsq9xRgOnvqqH7jINXHlsgEsPUt6/6OZiigMPe2Efmp9rur1d7BF+6gkvt1mDQ5sv9WoNGLWNXG7zB+tQbrTPTOPxAAAAAElFTkSuQmCC
 // @match        https://www.steamgifts.com/*
@@ -15,7 +15,7 @@
 (function () {
     'use strict';
 
-    const SCRIPT_VERSION = '1.3.4';
+    const SCRIPT_VERSION = '1.3.5';
 
     // ------------------------------------------------------------------
     // i18n
@@ -121,11 +121,11 @@
                 'And a checkbox turns those keywords into alerts: every 15 minutes it reads the whole giveaway listing, page by page, and flags every giveaway matching them in the matches panel —with a bell, a count and a beep— on whatever page of SteamGifts you have open —the forum included, which is where you would not notice on your own—. Having read those pages, it leaves them loaded in the listing too when you are on the front page with nothing filtered, which is the same thing the load button does, for free. While it does, the load button waits —greyed out and saying so—, so the same pages are not loaded twice; and if you had already pressed it, the pass leaves the listing to the button. Each pass also brings the points in the site\u2019s header up to date from those same pages, which carry your points at that moment, so a tab you leave open does not keep the figure it loaded with; unless the header changed while a page was on its way —you had just entered something—, because then what it shows is newer. It beeps every 5 seconds until you mark it as seen —right there in the panel—, and what you marked never alerts again. Whatever one tab finds, or you mark as seen in it, applies to every SteamGifts tab you have open, without going through each one. It runs that whole pass on every page you open too, not only every 15 minutes, and those do not reset the clock: the loop counts from its own last pass, so it fires on time however much you reload. Ticking or unticking it clears the alerts and checks straight away. There are no desktop notifications on purpose: the alert lives in this tab, and asking for notification permission is not something you can undo from here.',
                 'And another checkbox, this one apart from the rest: SteamGifts turns the ⊕ of quick entry off on the giveaways that have a description, so that you open them and read it. Ticking it turns that button back on —and the ⊖ once you are in—, entering with the same call the giveaway’s own page makes. It is off by default because that description is where the creator puts their conditions, and from here you will not have read them. It is also the only thing in this script that writes to the site.',
                 '▸ Christmas gifts',
-                'While the site\u2019s holiday event lasts —until December 25— one more checkbox shows up. SteamGifts lets you open five gift boxes a day, each with a private giveaway inside, and many of them need a higher level than yours. With the checkbox on, every 15 minutes —and right when the five openings come back, at 00:00 UTC— it reads the list the site itself filters by your level ("Available"), and if you still have openings today and there are boxes you have not opened, it says so in the matches panel with 🎁, a beep and a mark in the tab title, on any SteamGifts page. One click on the alert takes you to that list. Marking it as seen —or visiting the event— keeps it quiet until the next reset, in every tab, unless a new box turns up; using up the five of the day quiets it by itself. When the event ends the site removes its menu, and the checkbox goes with it.',
+                'While the site\u2019s holiday event lasts —until December 25— one more checkbox shows up. SteamGifts lets you open five gift boxes a day, each with a private giveaway inside, and many of them need a higher level than yours. With the checkbox on, every 15 minutes —and right when the five openings come back, at 00:00 UTC— it reads the list the site itself filters by your level ("Available"), and if you still have openings today and there are boxes you have not opened, it says so in the matches panel with 🎁, a beep and a mark in the tab title, on any SteamGifts page. One click on the alert opens that list in a new tab —and so does the "Click here" of the event notice on the front page—, and there it brings all its pages onto the first one and hides the boxes you already opened, so what is left to open fits in one view; each box opens in a new tab too, so the list stays loaded; that is the same reading the alert does, and it counts as its 15-minute one. Marking it as seen —or visiting the event— keeps it quiet until the next reset, in every tab, unless a new box turns up; using up the five of the day quiets it by itself, and stops the reading too until they come back: there would be nothing to alert about. When the event ends the site removes its menu, and the checkbox goes with it.',
                 '⚠ That list filters by level, but it cannot tell whether a box holds a game you already own or have won, one from another region, or one from someone who blacklisted you: the site only says so when you try to open it. So the count may include a box that will not open in the end.',
                 '▸ Privacy',
                 'Nothing is sent to the author or to any third party. Everything you see on a page is arithmetic on what that page had already printed.',
-                '⚠ Four things go to the network, and all four only to this same site, with your session, exactly as clicking a link on it would: "Load every page", when you press it, asks for the pages after this one; the alerts, if you tick them, read the whole listing every 15 minutes —one request per page, 0.7s apart, and only from one tab—; the Christmas gifts, if you tick them, read the list of boxes at your level every 15 minutes and at the daily reset —one request per page, 0.7s apart—; and the forced quick entry, if you tick it, sends one entry —or one withdrawal— for each press of that button on a row. Nothing else leaves your browser, and nothing at all is sent to the author.',
+                '⚠ Four things go to the network, and all four only to this same site, with your session, exactly as clicking a link on it would: "Load every page", when you press it, asks for the pages after this one; the alerts, if you tick them, read the whole listing every 15 minutes —one request per page, 0.7s apart, and only from one tab—; the Christmas gifts, if you tick them, read the list of boxes at your level every 15 minutes while you have openings left, at the daily reset and when you open that list —to show all of it there—, one request per page, 0.7s apart; and the forced quick entry, if you tick it, sends one entry —or one withdrawal— for each press of that button on a row. Nothing else leaves your browser, and nothing at all is sent to the author.',
                 'What is stored, on your own machine: your keywords, the language you picked, and how you left the page — sorted by value or not, matches only or not, empty gaps folded or not, quick entry forced or not, which side the widget sits on, and whether the widget and the matches panel are folded. With the alerts on it also keeps the list of giveaways it has alerted you about and which ones you marked as seen — that list is what stops the same game from alerting twice. With the gifts on, it keeps the last reading of the box list —which boxes are still unopened and whether today\u2019s openings are used up— and which ones were there when you marked the alert as seen.',
             ],
             tipOdds: 'Real odds: {copies} copies shared between {entries} entries.',
@@ -183,7 +183,7 @@
             jumpTip: 'Jump to this giveaway on the page',
             jumpTipAlert: 'Jump to this giveaway on the page, and mark its alert as seen',
             gifts: 'Alert me about Christmas gifts',
-            giftsTip: "While the holiday event lasts, every {mins} minutes —and right when the five daily openings come back, at {reset}— it reads the list of gift boxes your level can open, the site's own \"Available\", page by page, {delay}s apart and up to {max} pages. If you still have openings today and there are boxes you have not opened, it alerts in the matches panel with 🎁 and a beep, on any SteamGifts page. Marking it as seen —or visiting the event— keeps it quiet until the next reset, unless a new box turns up. The list cannot tell whether a box holds a game you already own or one from another region: the site only says so when you try to open it.",
+            giftsTip: "While the holiday event lasts, every {mins} minutes —and right when the five daily openings come back, at {reset}— it reads the list of gift boxes your level can open, the site's own \"Available\", page by page, {delay}s apart and up to {max} pages. With today's five used up it does not read until they come back, since there would be nothing to alert about. If you still have openings today and there are boxes you have not opened, it alerts in the matches panel with 🎁 and a beep, on any SteamGifts page. On that list itself it brings all its pages onto the first one, hides the boxes you already opened and opens each box in a new tab, so the list stays loaded; the \"Click here\" of the front-page notice opens it in a new tab too. Marking it as seen —or visiting the event— keeps it quiet until the next reset, unless a new box turns up. The list cannot tell whether a box holds a game you already own or one from another region: the site only says so when you try to open it.",
             giftsChecking: 'checking the gifts…',
             giftsFail: 'could not read the gift list',
             giftsNone: 'no unopened boxes at your level',
@@ -200,8 +200,19 @@
             giftSub: 'you still have openings today',
             giftFresh: '{n} new since you looked',
             giftFreshOne: '1 new since you looked',
-            giftGoTip: "Opens the site's list of boxes your level can open, and marks this as seen",
+            giftGoTip: "Opens, in a new tab, the site's list of boxes your level can open —all its pages on one, without the ones you already opened— and marks this as seen",
             giftSeenTip: 'Mark as seen — quiet until the next reset, unless a new box turns up',
+            giftListLoading: 'Loading the boxes your level can open… page {p} of {pages}',
+            giftListLoadingN: 'Loading the boxes your level can open… page {p}',
+            giftListDone: '{n} boxes to open, all on this page',
+            giftListDoneOne: '1 box to open, on this page',
+            giftListNone: 'No boxes left to open at your level',
+            giftListHidden: '{n} already opened, hidden',
+            giftListHiddenOne: '1 already opened, hidden',
+            giftListOpened: 'see the opened ones',
+            giftListFail: "Page {p} did not answer: these are the boxes that made it, and the site's pages are still below for the rest.",
+            giftListCapped: "It stopped at {pages} pages, the limit: the rest are still in the site's pages below.",
+            giftListTip: "The site's own \"Available\" list —the boxes your level can open—, with all its pages brought onto this one and the ones you already opened hidden: that is what the Christmas gifts checkbox does here. Each box opens in a new tab, so this list stays loaded. The list cannot tell whether a box holds a game you already own or one from another region: the site only says so when you try to open it.",
         },
         es: {
             oneIn: '1 de {n}',
@@ -276,11 +287,11 @@
                 'Y una casilla convierte esas palabras en avisos: cada 15 minutos lee el listado de sorteos entero, página por página, y marca cada uno que casa en el panel de coincidencias —con campana, cuenta y pitido— en cualquier página de SteamGifts que tengas abierta —el foro incluido, que es justo donde no te enterarías por tu cuenta—. Y ya que ha leído esas páginas, las deja cargadas en el listado si estás en la portada sin nada filtrado, que es lo mismo que hace el botón de cargar, gratis. Mientras lo hace, el botón de cargar espera —atenuado y diciéndolo—, para no traer las mismas páginas dos veces; y si ya lo habías pulsado, la pasada le deja el listado al botón. Cada pasada pone además al día los puntos de la cabecera del sitio con esas mismas páginas, que traen tus puntos de ese momento, así que una pestaña que dejas abierta no se queda con la cifra con la que cargó; salvo si la cabecera cambió mientras una página iba y venía —acababas de entrar en algo—, porque entonces lo que enseña es más nuevo. Pita cada 5 segundos hasta que lo marques como visto —ahí mismo, en el panel—, y lo marcado no vuelve a avisar. Lo que encuentra una pestaña, o lo que marcas como visto en ella, vale para todas las de SteamGifts que tengas abiertas, sin pasar por cada una. Esa pasada —el listado entero— la hace también en cada página que abres, no solo cada 15 minutos, y esas no reinician el reloj: el bucle cuenta desde su propia última pasada, así que llega a su hora aunque recargues sin parar. Marcarla o desmarcarla borra los avisos y revisa al momento. No hay notificaciones del escritorio a propósito: el aviso vive en esta pestaña, y pedir permiso de notificaciones no es algo que puedas deshacer desde aquí.',
                 'Y otra casilla, esta aparte de las demás: SteamGifts apaga el ⊕ de entrada rápida en los sorteos que tienen descripción, para que los abras y la leas. Marcarla vuelve a encender ese botón —y el ⊖ una vez estás dentro—, entrando con la misma llamada que hace la ficha de ese sorteo. Va apagada por defecto porque esa descripción es donde el creador pone sus condiciones, y desde aquí no las habrás leído. Es además lo único de este script que escribe en el sitio.',
                 '▸ Regalos de Navidad',
-                'Mientras dura el evento de Navidad del sitio —hasta el 25 de diciembre— aparece una casilla más. SteamGifts deja abrir cinco cajas de regalo al día, cada una con un sorteo privado dentro, y muchas piden más nivel del que tienes. Con la casilla puesta, cada 15 minutos —y justo cuando vuelven las cinco aperturas, a las 00:00 UTC— lee la lista que el propio sitio filtra por tu nivel («Available»), y si hoy te quedan aperturas y hay cajas que no abriste, lo avisa en el panel de coincidencias con 🎁, pitido y una marca en el título de la pestaña, en cualquier página de SteamGifts. Un clic en el aviso te lleva a esa lista. Marcarlo como visto —o entrar en el evento— lo calla hasta el siguiente reinicio, en todas las pestañas, salvo que aparezca una caja nueva; gastar las cinco del día lo calla solo. Al acabar el evento, el sitio quita su menú y la casilla se va con él.',
+                'Mientras dura el evento de Navidad del sitio —hasta el 25 de diciembre— aparece una casilla más. SteamGifts deja abrir cinco cajas de regalo al día, cada una con un sorteo privado dentro, y muchas piden más nivel del que tienes. Con la casilla puesta, cada 15 minutos —y justo cuando vuelven las cinco aperturas, a las 00:00 UTC— lee la lista que el propio sitio filtra por tu nivel («Available»), y si hoy te quedan aperturas y hay cajas que no abriste, lo avisa en el panel de coincidencias con 🎁, pitido y una marca en el título de la pestaña, en cualquier página de SteamGifts. Un clic en el aviso abre esa lista en otra pestaña —y también el «Click here» del aviso del evento en la portada—, y ahí trae todas sus páginas a la primera y esconde las cajas que ya abriste, para que lo que queda por abrir quepa en una sola vista; cada caja se abre también en otra pestaña, para que la lista siga cargada; es la misma lectura que hace el aviso, y cuenta como la de su cuarto de hora. Marcarlo como visto —o entrar en el evento— lo calla hasta el siguiente reinicio, en todas las pestañas, salvo que aparezca una caja nueva; gastar las cinco del día lo calla solo, y para también la lectura hasta que vuelven: no habría nada que avisar. Al acabar el evento, el sitio quita su menú y la casilla se va con él.',
                 '⚠ Esa lista filtra por nivel, pero no sabe si una caja guarda un juego que ya tienes o que ya ganaste, de otra región o de alguien que te bloqueó: eso el sitio solo lo dice cuando intentas abrirla. Así que la cuenta puede incluir alguna caja que al final no se deja abrir.',
                 '▸ Privacidad',
                 'No se envía nada al autor ni a ningún tercero. Todo lo que ves en una página son cuentas sobre lo que esa página ya había impreso.',
-                '⚠ Cuatro cosas salen a la red, y las cuatro solo a este mismo sitio, con tu sesión, igual que si pulsaras un enlace suyo: «Cargar todas las páginas», cuando la pulsas, pide las páginas siguientes a esta; los avisos, si los marcas, leen el listado entero cada 15 minutos —una petición por página, cada 0,7 s, y solo desde una pestaña—; los regalos de Navidad, si los marcas, leen la lista de cajas de tu nivel cada 15 minutos y al reinicio diario —una petición por página, cada 0,7 s—; y la entrada rápida forzada, si la marcas, manda una entrada —o una salida— por cada pulsación de ese botón en una fila. Nada más sale de tu navegador, y al autor no se le manda nada de nada.',
+                '⚠ Cuatro cosas salen a la red, y las cuatro solo a este mismo sitio, con tu sesión, igual que si pulsaras un enlace suyo: «Cargar todas las páginas», cuando la pulsas, pide las páginas siguientes a esta; los avisos, si los marcas, leen el listado entero cada 15 minutos —una petición por página, cada 0,7 s, y solo desde una pestaña—; los regalos de Navidad, si los marcas, leen la lista de cajas de tu nivel cada 15 minutos mientras te queden aperturas, al reinicio diario y cuando abres esa lista —para enseñarla entera ahí—, una petición por página, cada 0,7 s; y la entrada rápida forzada, si la marcas, manda una entrada —o una salida— por cada pulsación de ese botón en una fila. Nada más sale de tu navegador, y al autor no se le manda nada de nada.',
                 'Lo que se guarda, en tu propia máquina: tus palabras clave, el idioma que elegiste y cómo dejaste la página —ordenada por valor o no, solo coincidencias o no, huecos vacíos plegados o no, entrada rápida forzada o no, de qué lado está el widget, y si el widget y el panel de coincidencias están plegados—. Con los avisos puestos guarda además la lista de sorteos de los que te avisó y cuáles marcaste como vistos: esa lista es lo que evita que el mismo juego avise dos veces. Con los regalos puestos, guarda la última lectura de la lista de cajas —cuáles siguen sin abrir y si hoy ya gastaste las aperturas— y cuáles estaban cuando marcaste el aviso como visto.',
             ],
             tipOdds: 'Probabilidad real: {copies} copias repartidas entre {entries} entradas.',
@@ -338,7 +349,7 @@
             jumpTip: 'Ir a este sorteo en la página',
             jumpTipAlert: 'Ir a este sorteo en la página, y marcar su aviso como visto',
             gifts: 'Avisarme de los regalos de Navidad',
-            giftsTip: 'Mientras dure el evento de Navidad, cada {mins} minutos —y justo cuando vuelven las cinco aperturas del día, a las {reset}— lee la lista de cajas que tu nivel deja abrir, la «Available» del propio sitio, página por página, cada {delay} s y hasta {max} páginas. Si hoy te quedan aperturas y hay cajas que no abriste, avisa en el panel de coincidencias con 🎁 y pitido, en cualquier página de SteamGifts. Marcarlo como visto —o entrar en el evento— lo calla hasta el siguiente reinicio, salvo que aparezca una caja nueva. La lista no sabe si una caja guarda un juego que ya tienes o de otra región: eso el sitio solo lo dice cuando intentas abrirla.',
+            giftsTip: 'Mientras dure el evento de Navidad, cada {mins} minutos —y justo cuando vuelven las cinco aperturas del día, a las {reset}— lee la lista de cajas que tu nivel deja abrir, la «Available» del propio sitio, página por página, cada {delay} s y hasta {max} páginas. Con las cinco de hoy gastadas no lee hasta que vuelven, porque no habría nada que avisar. Si hoy te quedan aperturas y hay cajas que no abriste, avisa en el panel de coincidencias con 🎁 y pitido, en cualquier página de SteamGifts. En esa misma lista trae todas sus páginas a la primera, esconde las cajas que ya abriste y abre cada caja en otra pestaña, para que la lista siga cargada; el «Click here» del aviso de la portada también la abre en otra pestaña. Marcarlo como visto —o entrar en el evento— lo calla hasta el siguiente reinicio, salvo que aparezca una caja nueva. La lista no sabe si una caja guarda un juego que ya tienes o de otra región: eso el sitio solo lo dice cuando intentas abrirla.',
             giftsChecking: 'revisando los regalos…',
             giftsFail: 'no se pudo leer la lista de regalos',
             giftsNone: 'ninguna caja de tu nivel sin abrir',
@@ -355,8 +366,19 @@
             giftSub: 'hoy aún te quedan aperturas',
             giftFresh: '{n} nuevas desde que lo miraste',
             giftFreshOne: '1 nueva desde que lo miraste',
-            giftGoTip: 'Abre la lista del sitio con las cajas que tu nivel deja abrir, y marca el aviso como visto',
+            giftGoTip: 'Abre en otra pestaña la lista del sitio con las cajas que tu nivel deja abrir —todas sus páginas en una, sin las que ya abriste— y marca el aviso como visto',
             giftSeenTip: 'Marcar como visto — calla hasta el próximo reinicio, salvo que entre una caja nueva',
+            giftListLoading: 'Cargando las cajas que tu nivel deja abrir… página {p} de {pages}',
+            giftListLoadingN: 'Cargando las cajas que tu nivel deja abrir… página {p}',
+            giftListDone: '{n} cajas por abrir, todas en esta página',
+            giftListDoneOne: '1 caja por abrir, en esta página',
+            giftListNone: 'Ninguna caja de tu nivel por abrir',
+            giftListHidden: '{n} ya abiertas, ocultas',
+            giftListHiddenOne: '1 ya abierta, oculta',
+            giftListOpened: 'ver las abiertas',
+            giftListFail: 'La página {p} no respondió: estas son las cajas que sí llegaron, y las páginas del sitio siguen abajo para el resto.',
+            giftListCapped: 'Se paró en {pages} páginas, el tope: el resto sigue en las páginas del sitio, abajo.',
+            giftListTip: 'La lista «Available» del propio sitio —las cajas que tu nivel deja abrir—, con todas sus páginas traídas a esta y las que ya abriste ocultas: es lo que hace aquí la casilla de los regalos de Navidad. Cada caja se abre en otra pestaña, para que esta lista siga cargada. La lista no sabe si una caja guarda un juego que ya tienes o de otra región: eso el sitio solo lo dice cuando intentas abrirla.',
         },
     };
 
@@ -454,6 +476,8 @@
         giftBox: 'a.giveaway_box_container',
         giftOpened: 'giveaway_box_container--unlocked',
         giftNotice: '.giveaway_box_notification',
+        giftList: '.giveaway_box_list',
+        giftRow: '.giveaway_box_list_row',
     };
 
     // Tope de puntos de la cuenta: por encima no se acumula nada.
@@ -535,6 +559,15 @@
     // Su página 2 en adelante cuelga de `/search?page=N` (verificado).
     const GIFT_LIST_PATH = '/happy-holidays/available';
     const GIFT_PATH = '/happy-holidays';
+    // Donde el sitio guarda las que ya abriste: la lista entera las esconde,
+    // y su línea lleva aquí para verlas.
+    const GIFT_OPENED_PATH = '/happy-holidays/opened';
+    // Su propio tope, y no el del listado: la lista crece cada día —114 cajas
+    // el 9 de diciembre, diez páginas de 12—, y las 20 del listado se habrían
+    // quedado cortas antes del 25. Se lee entera para avisar Y para enseñarla
+    // en una sola página, así que quedarse corto es enseñar una lista a medias.
+    const GIFT_MAX_PAGES = 40;
+    const GIFT_LINE_CLASS = 'sgpv-gl';
 
     const nf = new Intl.NumberFormat(LANG === 'es' ? 'es' : 'en');
     // Dos decimales fijos: con parseFloat, un 1,40 %/P se imprimía "1,4", y
@@ -1815,7 +1848,11 @@
     // devolviendo otra vez la misma. Las aperturas agotadas y la hora del
     // reinicio se leen del aviso del sitio, que sale en todas las páginas de
     // la lista.
-    async function checkGifts() {
+    //
+    // Con `view` es la pasada de la propia página «Available» (ver
+    // `startGiftView`): la página 1 es la que tienes delante y no se vuelve a
+    // pedir, y las cajas sin abrir de las demás se dejan en ella según llegan.
+    async function checkGifts(view) {
         if (giftChecking) { giftRecheck = true; return; }
         giftChecking = true;
         // ANTES de pedir: es lo que ven las demás pestañas. Y se queda aunque
@@ -1829,18 +1866,26 @@
         let until = 0;
         let total = 0;
         let ok = true;
+        // Si paró porque se acabó la lista, y no por el tope ni por un fallo.
+        let ended = false;
+        let finished = false;
         try {
-            for (let page = 1; page <= ALERT_MAX_PAGES; page++) {
-                if (page > 1) await sleep(LOAD_DELAY_MS);
+            for (let page = 1; page <= GIFT_MAX_PAGES; page++) {
+                if (view) { view.page = page; paintGiftView(); }
                 let doc;
-                try {
-                    const res = await fetch(giftListUrl(page), { credentials: 'same-origin' });
-                    if (!res.ok) throw new Error(String(res.status));
-                    // Si el sitio manda a otra parte —acabado el evento, por
-                    // ejemplo—, eso no es una lista vacía.
-                    if (res.url && !new URL(res.url).pathname.startsWith(GIFT_PATH)) throw new Error('fuera');
-                    doc = new DOMParser().parseFromString(await res.text(), 'text/html');
-                } catch (e) { ok = false; break; }
+                if (view && page === 1) {
+                    doc = document;
+                } else {
+                    if (page > 1) await sleep(LOAD_DELAY_MS);
+                    try {
+                        const res = await fetch(giftListUrl(page), { credentials: 'same-origin' });
+                        if (!res.ok) throw new Error(String(res.status));
+                        // Si el sitio manda a otra parte —acabado el evento, por
+                        // ejemplo—, eso no es una lista vacía.
+                        if (res.url && !new URL(res.url).pathname.startsWith(GIFT_PATH)) throw new Error('fuera');
+                        doc = new DOMParser().parseFromString(await res.text(), 'text/html');
+                    } catch (e) { ok = false; break; }
+                }
                 if (page === 1) {
                     spent = giftSpentIn(doc);
                     until = giftResetIn(doc, Date.now());
@@ -1850,6 +1895,7 @@
                     const res = doc.querySelector(SEL.pagResults);
                     const m = res ? res.textContent.match(/of\s+([\d,.]+)\s+results/i) : null;
                     total = m ? toNumber(m[1]) : 0;
+                    if (view) view.total = total;
                 }
                 const boxes = doc.querySelectorAll(SEL.giftBox);
                 if (page === 1 && !boxes.length) {
@@ -1857,24 +1903,40 @@
                     // dice en la paginación— o no se supo leer.
                     const pag = doc.querySelector(SEL.pagination);
                     if (!pag || !/no results/i.test(pag.textContent)) ok = false;
+                    else ended = true;
                     break;
                 }
                 let unknown = 0;
+                const arrived = [];
                 boxes.forEach(a => {
                     const code = giftCode(a);
                     if (!code || all.has(code)) return;
                     all.add(code);
                     unknown++;
-                    if (!a.classList.contains(SEL.giftOpened)) closed.push(code);
+                    const opened = a.classList.contains(SEL.giftOpened);
+                    if (!opened) closed.push(code);
+                    // Las de la página 1 ya las colocó `startGiftView`.
+                    if (view && page > 1) {
+                        if (opened) view.hidden++;
+                        else arrived.push(document.importNode(a, true));
+                    }
                 });
+                if (arrived.length) {
+                    placeGiftBoxes(view, arrived);
+                    view.shown += arrived.length;
+                    redrawGiftFaces();
+                }
                 // Cajas que no se dejan leer no son «cero sin abrir».
                 if (page === 1 && boxes.length && !all.size) ok = false;
-                if (!unknown || (total && all.size >= total)) break;
+                if (!unknown || (total && all.size >= total)) { ended = true; break; }
             }
             if (ok) {
                 store(GIFT_STATE_KEY, JSON.stringify({
                     ok: true, exhausted: spent, until, total: all.size, codes: closed,
                 }));
+                // Con la lista entera delante, el aviso ya está visto: y con
+                // ESTA lectura, que es la que tiene las cajas de ahora.
+                if (view) markGiftsSeen();
             } else {
                 // Lo último que se supo se conserva, pero marcado: un aviso que
                 // calla porque no supo leer se parece demasiado a «no hay nada».
@@ -1882,8 +1944,19 @@
                 prev.ok = false;
                 store(GIFT_STATE_KEY, JSON.stringify(prev));
             }
+            if (view) {
+                if (!ok) view.fail = view.page;
+                else if (!ended) view.capped = true;
+            }
+            finished = true;
         } finally {
             giftChecking = false;
+            if (view) {
+                // Una excepción a medias tampoco es «todo cargado».
+                if (!finished && !view.fail) view.fail = view.page;
+                view.done = true;
+                paintGiftView();
+            }
             run();
             if (giftRecheck) { giftRecheck = false; maybeCheckGifts(true); }
         }
@@ -1894,6 +1967,16 @@
     // agotadas, que es cuando vuelven: no hay por qué esperar hasta catorce
     // minutos para decirlo. Solo si la última lectura fue ANTES del reinicio:
     // si no, una lectura que aún dijera «agotadas» se repetiría cada minuto.
+    //
+    // Y con las cinco del día gastadas no se lee en absoluto hasta ese
+    // reinicio: el aviso pide aperturas, así que hasta entonces no puede
+    // salir, lea lo que lea. Leer igual eran cuatro pasadas por hora a la
+    // lista entera —diez páginas el 9 de diciembre, y creciendo— para nada,
+    // casi un día entero si las gastas nada más volver (decidido por el
+    // usuario el 2026-12-09). Lo que se deja de ver es la cuenta de cajas
+    // del widget, que se queda en la de la última lectura hasta las 18:00.
+    // Solo con una lectura BUENA: si la última falló, se sigue reintentando
+    // al cuarto de hora, para que el ⚠ no se quede ahí todo el día.
     function maybeCheckGifts(force) {
         if (!giftsOn()) return;
         if (giftChecking) { if (force) giftRecheck = true; return; }
@@ -1902,6 +1985,7 @@
             const last = parseInt(recall(GIFT_LAST_KEY), 10) || 0;
             const s = readGiftState();
             const until = s && s.exhausted ? (s.until || 0) : 0;
+            if (s && s.ok && now < until) return;
             const resetDue = until > 0 && now >= until && last < until;
             if (now - last < ALERT_EVERY_MS && !resetDue) return;
         }
@@ -1920,6 +2004,192 @@
             store(GIFT_STATE_KEY, JSON.stringify(s));
         }
         markGiftsSeen();
+    }
+
+    // ------------------------------------------------------------------
+    // La lista «Available», entera y sin las abiertas
+    // ------------------------------------------------------------------
+    // El sitio enseña la lista de tu nivel de 12 en 12, y las cajas que ya
+    // abriste siguen en ella, en verde, mezcladas con las que quedan: con 114
+    // cajas son diez páginas para encontrar las cinco del día. Con la casilla
+    // de los regalos puesta, esa página trae las demás a esta y esconde las
+    // abiertas, así que lo que queda por abrir cabe en una sola vista (lo
+    // pidió el usuario el 2026-12-09). Es la misma lectura que la del aviso
+    // —una pasada que lee y de paso rellena—, y la revisión del cuarto de hora
+    // cuenta desde ella. Se hace en cada visita, aunque la última lectura sea
+    // de hace un minuto: es lo que pediste al abrir la página, igual que
+    // pinchar sus diez números uno detrás de otro.
+    //
+    // Las caras de las cajas no vienen en el HTML: las pinta en el navegador
+    // el `holidays-v1.js` del sitio a partir de los `data-*` de cada una, y solo
+    // al cargar, así que una caja traída de otra página llega en blanco. Se le
+    // pide que repinte con su propia función, `giveaway_box_redraw`, que es
+    // global y recorre todas las `.giveaway_box` de la página (verificado el
+    // 2026-12-09). Si un día deja de existir, las cajas siguen siendo enlaces
+    // que funcionan: solo se verían lisas.
+    //
+    // Los clics de la caja —abrir, espiar, «me gusta»— los atiende el sitio
+    // delegados desde `document`, así que valen igual en las traídas.
+    //
+    // Solo en la página 1 de la lista: es adonde llevan el enlace del aviso
+    // y el «Click here» de la portada, y las demás dejan de hacer falta.
+    let giftView = null;
+
+    function isGiftListPage() {
+        return location.pathname.replace(/\/+$/, '') === GIFT_LIST_PATH && !location.search;
+    }
+
+    // Las abiertas no se borran: van a una fila oculta al final, y las que
+    // llegan de otras páginas abiertas ni se traen, solo se cuentan.
+    function startGiftView() {
+        if (giftView || giftChecking || !giftsOn() || !isGiftListPage()) return false;
+        const list = document.querySelector(SEL.giftList);
+        if (!list) return false;
+        const rows = Array.from(list.querySelectorAll(SEL.giftRow));
+        const boxes = Array.from(list.querySelectorAll(SEL.giftBox));
+        if (!rows.length || !boxes.length) return false;
+        const open = boxes.filter(a => !a.classList.contains(SEL.giftOpened));
+        const view = {
+            list,
+            rowClass: rows[0].className,
+            // Cuántas caben en una fila, del propio sitio: hoy tres.
+            perRow: Math.max(...rows.map(r => r.querySelectorAll(SEL.giftBox).length)),
+            perPage: boxes.length,
+            tail: null,
+            shelf: el('div', rows[0].className + ' sgpv-off'),
+            line: el('div', GIFT_LINE_CLASS),
+            page: 1, total: 0, shown: open.length, hidden: boxes.length - open.length,
+            done: false, fail: 0, capped: false,
+        };
+        rows.forEach(r => r.remove());
+        list.appendChild(view.shelf);
+        boxes.filter(a => !open.includes(a)).forEach(a => {
+            inNewTab(a);
+            view.shelf.appendChild(a);
+        });
+        placeGiftBoxes(view, open);
+        list.parentNode.insertBefore(view.line, list);
+        giftView = view;
+        checkGifts(view);
+        return true;
+    }
+
+    // Cada caja a la última fila, y una fila nueva cuando esa se llena. El
+    // sitio da a cada caja `flex: 1`, así que en una fila a medias las
+    // estiraría: los huecos se rellenan con cajas invisibles de su misma
+    // clase, que toman el ancho y el margen de las de verdad sin copiarlos.
+    function placeGiftBoxes(view, boxes) {
+        view.list.querySelectorAll('.sgpv-gl__pad').forEach(p => p.remove());
+        boxes.forEach(a => {
+            if (!view.tail || view.tail.children.length >= view.perRow) {
+                view.tail = el('div', view.rowClass);
+                view.list.insertBefore(view.tail, view.shelf);
+            }
+            inNewTab(a);
+            view.tail.appendChild(a);
+        });
+        if (!view.tail) return;
+        for (let k = view.tail.children.length; k < view.perRow; k++) {
+            const pad = el('div', 'giveaway_box_container sgpv-gl__pad');
+            pad.setAttribute('aria-hidden', 'true');
+            view.tail.appendChild(pad);
+        }
+    }
+
+    function redrawGiftFaces() {
+        const redraw = window.giveaway_box_redraw;
+        if (typeof redraw !== 'function') return;
+        try { redraw(); } catch (e) { /* lisas, pero enlaces que funcionan */ }
+    }
+
+    // La línea sobre la lista, y la paginación del sitio, que miente en
+    // cuanto falta una caja de las que dice: su «Displaying 1 to 12» se
+    // esconde desde el principio, y los números de página solo cuando la
+    // lista está entera, porque hasta entonces son el camino a lo que falta.
+    function paintGiftView() {
+        const v = giftView;
+        if (!v) return;
+        const line = v.line;
+        line.textContent = '';
+        line.classList.toggle('sgpv-gl--bad', !!(v.done && (v.fail || v.capped)));
+        const text = el('span');
+        text.title = t('giftListTip');
+        line.appendChild(text);
+        if (!v.done) {
+            const pages = v.total && v.perPage ? Math.ceil(v.total / v.perPage) : 0;
+            text.textContent = pages
+                ? t('giftListLoading', { p: nf.format(v.page), pages: nf.format(pages) })
+                : t('giftListLoadingN', { p: nf.format(v.page) });
+        } else {
+            const parts = [v.shown ? tn(v.shown, 'giftListDone', { n: nf.format(v.shown) }) : t('giftListNone')];
+            if (v.hidden) parts.push(tn(v.hidden, 'giftListHidden', { n: nf.format(v.hidden) }));
+            text.textContent = parts.join(' · ');
+            if (v.hidden) {
+                line.appendChild(document.createTextNode(' — '));
+                const go = el('a', null, t('giftListOpened'));
+                go.href = GIFT_OPENED_PATH;
+                inNewTab(go);
+                line.appendChild(go);
+            }
+            if (v.fail || v.capped) {
+                line.appendChild(el('div', 'sgpv-gl__warn', '⚠ ' + (v.fail
+                    ? t('giftListFail', { p: nf.format(v.fail) })
+                    : t('giftListCapped', { pages: nf.format(GIFT_MAX_PAGES) }))));
+            }
+        }
+        const whole = v.done && !v.fail && !v.capped;
+        document.querySelectorAll(SEL.pagination).forEach(pag => {
+            const res = pag.querySelector(SEL.pagResults);
+            if (res) res.classList.add('sgpv-off');
+            pag.classList.toggle('sgpv-off', whole);
+        });
+    }
+
+    // A una pestaña nueva todo lo que lleva a la lista o sale de ella: el
+    // «Click here», el aviso del panel, cada caja y «ver las abiertas». La
+    // lista tarda sus segundos en llenarse, y abrir una caja en la misma
+    // pestaña obligaba a cargarla entera otra vez al volver (lo pidió el
+    // usuario el 2026-12-09). Es el mismo sitio, así que basta `noopener`:
+    // sin `noreferrer`, el sitio sigue viendo de dónde vienes.
+    function inNewTab(a) {
+        a.target = '_blank';
+        a.rel = 'noopener';
+    }
+
+    // El «Click here» del aviso de la portada lleva a la página general del
+    // evento, y el propio texto promete «the complete list of available
+    // giveaways»: con la casilla, lleva a esa lista, que es la que se carga
+    // entera, y en otra pestaña. Sin ella, vuelve a como lo dejó el sitio
+    // —destino, `target` y `rel`—. «View Event» no se toca: ese sí dice que
+    // lleva al evento.
+    function retargetGiftLinks() {
+        const on = giftsOn();
+        document.querySelectorAll(SEL.giftNotice + ' a').forEach(a => {
+            const mine = 'sgpvHref' in a.dataset;
+            const orig = mine ? a.dataset.sgpvHref : (a.getAttribute('href') || '');
+            let path = '';
+            try {
+                const u = new URL(orig, location.origin);
+                if (u.origin === location.origin && !u.search && !u.hash) path = u.pathname.replace(/\/+$/, '');
+            } catch (e) { return; }
+            if (path !== GIFT_PATH) return;
+            if (on && !mine) {
+                a.dataset.sgpvHref = orig;
+                a.dataset.sgpvTarget = a.getAttribute('target') || '';
+                a.dataset.sgpvRel = a.getAttribute('rel') || '';
+                a.setAttribute('href', GIFT_LIST_PATH);
+                inNewTab(a);
+            } else if (!on && mine) {
+                a.setAttribute('href', orig);
+                ['target', 'rel'].forEach(name => {
+                    const was = a.dataset['sgpv' + name[0].toUpperCase() + name.slice(1)];
+                    if (was) a.setAttribute(name, was); else a.removeAttribute(name);
+                });
+                delete a.dataset.sgpvHref;
+                delete a.dataset.sgpvTarget;
+                delete a.dataset.sgpvRel;
+            }
+        });
     }
 
     // ------------------------------------------------------------------
@@ -2077,7 +2347,7 @@
             mins: nf.format(Math.round(ALERT_EVERY_MS / 60000)),
             reset: giftClock(giftNextReset(Date.now())),
             delay: nf.format(Math.round(LOAD_DELAY_MS / 100) / 10),
-            max: nf.format(ALERT_MAX_PAGES),
+            max: nf.format(GIFT_MAX_PAGES),
         });
         host.appendChild(row);
 
@@ -2616,11 +2886,14 @@
             // del sitio es el único destino que hay.
             const go = el('a', 'sgpv-m__go');
             go.href = GIFT_LIST_PATH;
+            // En otra pestaña, como el «Click here» (ver `inNewTab`): esta
+            // puede ser un listado de veinte páginas ya cargado.
+            inNewTab(go);
             go.title = t('giftGoTip');
             go.addEventListener('click', () => {
                 // Solo se apunta: repintar aquí destruiría el enlace en mitad
-                // del clic. Si se abrió en otra pestaña, el repintado llega
-                // justo después y el aviso se va de esta.
+                // del clic. La lista se abre en otra pestaña, así que el
+                // repintado llega justo después y el aviso se va de esta.
                 markGiftsSeen();
                 setTimeout(run, 0);
             });
@@ -2919,7 +3192,7 @@
     // así que el escondite entra también en el selector: sin él, volver a
     // entrar en el mismo control se leería como salir de la zona con tooltip.
     const TIP_SELECTOR = '[title], [' + TIP_STASH + ']';
-    const TIP_SCOPE = '#' + WIDGET_ID + ', #' + MATCH_ID + ', .' + BADGE_CLASS;
+    const TIP_SCOPE = '#' + WIDGET_ID + ', #' + MATCH_ID + ', .' + BADGE_CLASS + ', .' + GIFT_LINE_CLASS;
 
     let tipEl = null;
     let tipAnchor = null;
@@ -3134,6 +3407,15 @@
             // El del regalo es un enlace: sin el subrayado ni el color de los
             // enlaces del sitio, para que se lea igual que los demás.
             '#' + MATCH_ID + ' a.sgpv-m__go,#' + MATCH_ID + ' a.sgpv-m__go:hover{text-decoration:none;color:#e6e9ee;}',
+            // La línea sobre la lista «Available»: con la letra y el gris de la
+            // paginación del sitio, que es lo que viene a sustituir.
+            '.' + GIFT_LINE_CLASS + '{margin:15px 0 0;padding:10px 15px;border:1px solid #d2d6e0;',
+            'border-radius:4px;background:#f3f4f7;color:#6b7a8c;font:12px Arial,sans-serif;line-height:1.5;}',
+            '.' + GIFT_LINE_CLASS + ' > span{cursor:help;}',
+            '.' + GIFT_LINE_CLASS + ' a{color:#4b72d4;}',
+            '.' + GIFT_LINE_CLASS + '--bad{border-color:#e3b8b6;}',
+            '.' + GIFT_LINE_CLASS + ' .sgpv-gl__warn{margin-top:4px;color:#b0413e;}',
+            '.sgpv-gl__pad{visibility:hidden;pointer-events:none;}',
             '#' + MATCH_ID + ' .sgpv-m__item--new .sgpv-m__name{color:#ffe9b0;}',
             '#' + MATCH_ID + ' .sgpv-m__name{display:block;font-weight:600;',
             // El nombre completo en una línea: partirlo haría que el panel
@@ -3488,6 +3770,7 @@
         const list = collect();
         injectCss();
         initTooltips();
+        retargetGiftLinks();
         const kws = readKeywords();
         // La vista se apoya en que HAYA palabras positivas: `matchesKeywords`
         // devuelve false para todas si solo hay negativas, y entonces esto
@@ -3594,9 +3877,10 @@
         setInterval(() => maybeScanForAlerts(false, true), ALERT_TICK_MS);
         maybeScanForAlerts(true);
         // Los regalos, en el mismo tic y también antes del corte. La carga NO
-        // fuerza aquí, al contrario que arriba: no hay listado que llenar, y
-        // pinchando por el evento para abrir cajas se leería la lista entera
-        // en cada caja.
+        // fuerza aquí, al contrario que arriba: pinchando por el evento para
+        // abrir cajas se leería la lista entera en cada caja. Salvo en la
+        // propia lista «Available», que sí hay que llenar: ahí la lectura es
+        // la que la carga entera, y cuenta como la del cuarto de hora.
         setInterval(() => {
             maybeCheckGifts(false);
             // El reinicio de las 18:00 no lo ve ningún observador: es la hora
@@ -3604,7 +3888,7 @@
             // que está pintado, se repinta.
             if (!!giftAlert() !== giftPainted) repaint();
         }, ALERT_TICK_MS);
-        maybeCheckGifts(false);
+        if (!startGiftView()) maybeCheckGifts(false);
         // Lo que lee o marca otra pestaña. Solo una sondea, y cada una repintaba
         // solo por lo suyo, así que la que no había leído no se enteraba del
         // aviso hasta su siguiente repintado —en el foro, ninguno— y la que no
