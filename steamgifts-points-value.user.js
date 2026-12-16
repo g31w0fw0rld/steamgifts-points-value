@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         SteamGifts Points Value (odds & cost per giveaway)
 // @namespace    http://tampermonkey.net/
-// @version      1.3.5
+// @version      1.3.6
 // @description  Odds and cost for SteamGifts giveaways. The site shows entries and not your odds —300 entries with ten copies beat 50 with one— and never what those odds are costing you in points, which is the whole question when your balance is finite. This works both out on every row and inside the giveaway, and sorts the listing by them. It reads the site's own pages and enters nothing for you. The rest is in "Learn more" and in the repository.
 // @icon         data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAADAAAAAwCAYAAABXAvmHAAAAAXNSR0IArs4c6QAAAERlWElmTU0AKgAAAAgAAYdpAAQAAAABAAAAGgAAAAAAA6ABAAMAAAABAAEAAKACAAQAAAABAAAAMKADAAQAAAABAAAAMAAAAADbN2wMAAACK0lEQVRoBe1ayUoDQRRMXC8uUYzgggi5iooXLwG/Qv/Bg1cFBf0H8SvyDRERvAgejHdBQT1ExfWgImpVSGQykOlKSHemYR5UZsnjVVX3ZDrT0+lUfWRxOA/kgCVgFRgFOhkPIC8A58AlUAIegbroxdEecAf8xhw30LcNdAP/sYu9uAsP69uqqR/DTtlDA7fQnOnCxyLAa9+3mITgORqY9U15QG+OBpYDJ3zbHU9D8Qsw5Jvyqt4Ce8BX8fSQ7ak6aWZzjeQT4ALgnYA9+An8AM0EG68fyABTAAfQPDADqFHhDN9fGx1/oOomMKJWbyGPo/4O8AU00hE8XyRH8ETUPsW7CnVglQ3wshl0pR487GXlb02R16ESx0h6UxLblPOEOvydGUM1UDJWan+CxKkaYHe6DolTNfDuWj34JE7VAG9rrkPiVA18u1YPPolTNdAB/ZXxycgbZwNG8UxIDEjNZDEp6QGLjSuVTnpAaiaLSUkPWGxcqXSce4AzJsZQDbTy8G8kNyRInKqBPgOZja8lTtXAgA2FhpoSp2qAE6muQ+JUDSy4Vg8+iVM1sIKCrqdV8kqjqQY43beuFGxTzgbqTKi1ombjgt/FcmqRgwVFNhOcpWvn5O4w6k0DrUzuHrZioBmztnOP+Bt4tc1isf49DfAlsq9xRgOnvqqH7jINXHlsgEsPUt6/6OZiigMPe2Efmp9rur1d7BF+6gkvt1mDQ5sv9WoNGLWNXG7zB+tQbrTPTOPxAAAAAElFTkSuQmCC
 // @match        https://www.steamgifts.com/*
@@ -15,7 +15,7 @@
 (function () {
     'use strict';
 
-    const SCRIPT_VERSION = '1.3.5';
+    const SCRIPT_VERSION = '1.3.6';
 
     // ------------------------------------------------------------------
     // i18n
@@ -63,12 +63,12 @@
             counts: '{n} giveaways · {afford} within reach',
             countsOne: '1 giveaway · {afford} within reach',
             noRows: 'no giveaways on this page',
-            sortTip: 'Puts the listing best-first by value per point. The ones your level cannot reach go to the end, whatever their value. Featured stay in their own section, and the site\u2019s own blocks keep their place.',
+            sortTip: 'Puts the listing best-first by value per point. The ones your level cannot reach and the ones you have already entered go to the end, whatever their value. Featured stay in their own section, and the site\u2019s own blocks keep their place.',
             aboutTip: 'What each number means, what the colours say and which site settings this assumes.',
             langTip: 'English and Spanish only: the site itself exists in one language. Auto follows your browser.',
             levelTip: 'Your contributor level and the giveaway value still missing for the next one.',
-            countsTip: 'Giveaways on this page, and how many your current balance covers.',
-            bestTip: 'The best value per point on this page, ignoring the ones your level cannot reach.',
+            countsTip: 'Giveaways on this page, and how many of the ones you have not entered yet your current balance covers.',
+            bestTip: 'The best value per point on this page, ignoring the ones your level cannot reach and the ones you have already entered.',
             bestIs: 'Best: {odds} · {value}',
             sortValue: 'Sort by value',
             sortSite: '✓ Sorted by value — undo',
@@ -97,7 +97,7 @@
             aboutAuthor: 'Author:',
             aboutBody: [
                 '▸ What it works out',
-                'Odds are copies ÷ entries: SteamGifts prints how many people entered, but the copies are what decides your chance, and a row without a copies label is a single copy.',
+                'Odds are copies ÷ entries, counting yours: SteamGifts prints how many people entered, but the copies are what decides your chance, and a row without a copies label is a single copy. Until you enter, the site\u2019s count does not include you, so your own entry is added —that is the draw you would be in—.',
                 'Value is those odds ÷ what the giveaway costs, shown as a percentage per point: how much of a chance each point buys. That is the number that says where a full balance is worth spending, and no page on the site shows it.',
                 'One button pulls the pages after the one you are on into this one, keeping whatever search and filters you already have, so a whole search can be read, ranked and sorted in a single page instead of thirteen at a time.',
                 'Inside a giveaway it reads that one too: the same odds and value next to its title and in the widget, plus what your balance is left at if you enter. There is nothing else on that page to compare against, so that badge carries no ranking colour.',
@@ -106,7 +106,7 @@
                 '• Blue — the middle of the pack.',
                 '• Dark grey — the worst of what is on offer here.',
                 '• Pale grey — your level does not reach it.',
-                'They compare the giveaways on the page against each other, not against fixed thresholds: a 0.4%/P can be the best of a quiet afternoon and the worst of a good one.',
+                'They compare the giveaways on the page against each other, not against fixed thresholds: a 0.4%/P can be the best of a quiet afternoon and the worst of a good one. The ones you have already entered —the site dims the row— keep their colour, but they are left out of that comparison, of "Best" and of what is within reach, and when sorting they go to the end with the ones your level cannot reach: your balance is no longer spent there.',
                 '▸ Settings this script assumes',
                 '⚠ It repeats none of the site\u2019s filtering. SteamGifts does that server-side and better, in Account → Settings → Giveaways.',
                 '• 2. Hide games you already own → Yes',
@@ -118,7 +118,7 @@
                 'The one view that does cut anything is "show matches only", and it cuts by your own keyword list, which the site knows nothing about. Nothing is removed: the rows stay on the page with their badges and their place in the order, and unticking it brings them all back.',
                 'The only thing that does leave the page is a giveaway that ends while you have it open, as reloading would take it away. On the front page and in searches, which list nothing but open giveaways, it goes when its time runs out —checked every minute, with no request: the end time is already in the row—, and only if the page showed it still running.',
                 'And when anything matches, a second panel appears on the other side listing those giveaways. Click one to jump to it: with twenty pages loaded, that is the difference between finding your three and scrolling for them.',
-                'And a checkbox turns those keywords into alerts: every 15 minutes it reads the whole giveaway listing, page by page, and flags every giveaway matching them in the matches panel —with a bell, a count and a beep— on whatever page of SteamGifts you have open —the forum included, which is where you would not notice on your own—. Having read those pages, it leaves them loaded in the listing too when you are on the front page with nothing filtered, which is the same thing the load button does, for free. While it does, the load button waits —greyed out and saying so—, so the same pages are not loaded twice; and if you had already pressed it, the pass leaves the listing to the button. Each pass also brings the points in the site\u2019s header up to date from those same pages, which carry your points at that moment, so a tab you leave open does not keep the figure it loaded with; unless the header changed while a page was on its way —you had just entered something—, because then what it shows is newer. It beeps every 5 seconds until you mark it as seen —right there in the panel—, and what you marked never alerts again. Whatever one tab finds, or you mark as seen in it, applies to every SteamGifts tab you have open, without going through each one. It runs that whole pass on every page you open too, not only every 15 minutes, and those do not reset the clock: the loop counts from its own last pass, so it fires on time however much you reload. Ticking or unticking it clears the alerts and checks straight away. There are no desktop notifications on purpose: the alert lives in this tab, and asking for notification permission is not something you can undo from here.',
+                'And a checkbox turns those keywords into alerts: every 15 minutes it reads the whole giveaway listing, page by page, and flags every giveaway matching them in the matches panel —with a bell, a count and a beep— on whatever page of SteamGifts you have open —the forum included, which is where you would not notice on your own—. Having read those pages, it leaves them loaded in the listing too when you are on the front page with nothing filtered, which is the same thing the load button does, for free. While it does, the load button waits —greyed out and saying so—, so the same pages are not loaded twice; and if you had already pressed it, the pass leaves the listing to the button. Each pass also brings the points in the site\u2019s header up to date from those same pages, which carry your points at that moment, so a tab you leave open does not keep the figure it loaded with; unless the header changed while a page was on its way —you had just entered something—, because then what it shows is newer. It beeps every 5 seconds until you mark it as seen —right there in the panel—, and what you marked never alerts again. Whatever one tab finds, or you mark as seen in it, applies to every SteamGifts tab you have open, without going through each one. It also runs that whole pass when you reload a page by hand and when you land on the front page with nothing filtered, not only every 15 minutes, and those do not reset the clock: the loop counts from its own last pass, so it fires on time however much you reload. Moving between the other pages of the site does not start a pass of its own. Each pass also updates the giveaways it had already alerted you to —entries, whether you are in—, and one that ends stops beeping at its end time. Ticking or unticking it clears the alerts and checks straight away. There are no desktop notifications on purpose: the alert lives in this tab, and asking for notification permission is not something you can undo from here.',
                 'And another checkbox, this one apart from the rest: SteamGifts turns the ⊕ of quick entry off on the giveaways that have a description, so that you open them and read it. Ticking it turns that button back on —and the ⊖ once you are in—, entering with the same call the giveaway’s own page makes. It is off by default because that description is where the creator puts their conditions, and from here you will not have read them. It is also the only thing in this script that writes to the site.',
                 '▸ Christmas gifts',
                 'While the site\u2019s holiday event lasts —until December 25— one more checkbox shows up. SteamGifts lets you open five gift boxes a day, each with a private giveaway inside, and many of them need a higher level than yours. With the checkbox on, every 15 minutes —and right when the five openings come back, at 00:00 UTC— it reads the list the site itself filters by your level ("Available"), and if you still have openings today and there are boxes you have not opened, it says so in the matches panel with 🎁, a beep and a mark in the tab title, on any SteamGifts page. One click on the alert opens that list in a new tab —and so does the "Click here" of the event notice on the front page—, and there it brings all its pages onto the first one and hides the boxes you already opened, so what is left to open fits in one view; each box opens in a new tab too, so the list stays loaded; that is the same reading the alert does, and it counts as its 15-minute one. Marking it as seen —or visiting the event— keeps it quiet until the next reset, in every tab, unless a new box turns up; using up the five of the day quiets it by itself, and stops the reading too until they come back: there would be nothing to alert about. When the event ends the site removes its menu, and the checkbox goes with it.',
@@ -128,8 +128,8 @@
                 '⚠ Four things go to the network, and all four only to this same site, with your session, exactly as clicking a link on it would: "Load every page", when you press it, asks for the pages after this one; the alerts, if you tick them, read the whole listing every 15 minutes —one request per page, 0.7s apart, and only from one tab—; the Christmas gifts, if you tick them, read the list of boxes at your level every 15 minutes while you have openings left, at the daily reset and when you open that list —to show all of it there—, one request per page, 0.7s apart; and the forced quick entry, if you tick it, sends one entry —or one withdrawal— for each press of that button on a row. Nothing else leaves your browser, and nothing at all is sent to the author.',
                 'What is stored, on your own machine: your keywords, the language you picked, and how you left the page — sorted by value or not, matches only or not, empty gaps folded or not, quick entry forced or not, which side the widget sits on, and whether the widget and the matches panel are folded. With the alerts on it also keeps the list of giveaways it has alerted you about and which ones you marked as seen — that list is what stops the same game from alerting twice. With the gifts on, it keeps the last reading of the box list —which boxes are still unopened and whether today\u2019s openings are used up— and which ones were there when you marked the alert as seen.',
             ],
-            tipOdds: 'Real odds: {copies} copies shared between {entries} entries.',
-            tipOddsOne: 'Real odds: a single copy shared between {entries} entries.',
+            tipOdds: 'Real odds: {copies} copies shared between {entries} entries, counting yours.',
+            tipOddsOne: 'Real odds: a single copy shared between {entries} entries, counting yours.',
             tipCost: 'Costs {points}P, so each point buys {v}% of a chance.',
             tipFree: 'Costs no points.',
             tipLevel: 'Your level does not reach this one.',
@@ -160,7 +160,7 @@
             kwOnlyEmpty: 'matches only: none on this page',
             kwOnlyNeeds: 'Add a keyword first: with none, there is nothing to match and this would empty the listing.',
             alerts: 'Alert me about new ones',
-            alertsTip: 'Every {mins} minutes it reads the whole giveaway listing —page by page, {delay}s apart, up to {max} pages— and beeps for every giveaway matching your keywords, whatever page of SteamGifts you have open. Since it has read those pages anyway, it also leaves them loaded in the listing when you are on the front page with no search or filter, so you get the whole listing without pressing anything. It also does that whole pass every time you open or navigate to a page of the site —the whole listing, whenever the last one was— so a listing you have just landed on arrives already complete and already checked. Those do not push the clock back: the {mins} minutes are the wait of the loop itself, counted from the last pass of the loop itself, so it fires on time however much you reload. It beeps every {beep} seconds until you mark it as seen, and what you marked never alerts again. Ticking or unticking this clears the alerts and checks straight away, so turning it on tells you what is there right now. Only one tab does the asking. Nothing is sent anywhere else, and there are no desktop notifications: the alert lives in this tab.',
+            alertsTip: 'Every {mins} minutes it reads the whole giveaway listing —page by page, {delay}s apart, up to {max} pages— and beeps for every giveaway matching your keywords, whatever page of SteamGifts you have open. Since it has read those pages anyway, it also leaves them loaded in the listing when you are on the front page with no search or filter, so you get the whole listing without pressing anything. It also does that whole pass when you reload a page by hand, and when you land on the front page with no search or filter —the whole listing, whenever the last one was—, so that listing arrives already complete and already checked; moving between the other pages of the site waits for the {mins} minutes. Those passes do not push the clock back: the {mins} minutes are the wait of the loop itself, counted from the last pass of the loop itself, so it fires on time however much you reload. It beeps every {beep} seconds until you mark it as seen, and what you marked never alerts again. Ticking or unticking this clears the alerts and checks straight away, so turning it on tells you what is there right now. Only one tab does the asking. Nothing is sent anywhere else, and there are no desktop notifications: the alert lives in this tab.',
             alertsNeeds: 'Add a keyword first: with none there is nothing to alert about.',
             alertsSeenOne: 'Mark as seen — it will not alert again',
             alertsCount: '{n} of these turned up since you last looked',
@@ -229,12 +229,12 @@
             counts: '{n} sorteos · {afford} a tu alcance',
             countsOne: '1 sorteo · {afford} a tu alcance',
             noRows: 'no hay sorteos en esta página',
-            sortTip: 'Ordena el listado de mejor a peor por valor por punto. Los que tu nivel no alcanza van al final, valgan lo que valgan. Los destacados se quedan en su propia sección, y los bloques del sitio conservan su sitio.',
+            sortTip: 'Ordena el listado de mejor a peor por valor por punto. Los que tu nivel no alcanza y aquellos en los que ya entraste van al final, valgan lo que valgan. Los destacados se quedan en su propia sección, y los bloques del sitio conservan su sitio.',
             aboutTip: 'Qué significa cada número, qué dicen los colores y qué ajustes del sitio da por supuestos.',
             langTip: 'Solo inglés y español: el sitio existe en un idioma. Automático sigue al navegador.',
             levelTip: 'Tu nivel de contribuidor y el valor en sorteos que falta para el siguiente.',
-            countsTip: 'Sorteos de esta página y a cuántos llega tu saldo actual.',
-            bestTip: 'El mejor valor por punto de esta página, sin contar los que tu nivel no alcanza.',
+            countsTip: 'Sorteos de esta página y a cuántos de aquellos en los que aún no entraste llega tu saldo actual.',
+            bestTip: 'El mejor valor por punto de esta página, sin contar los que tu nivel no alcanza ni aquellos en los que ya entraste.',
             bestIs: 'Mejor: {odds} · {value}',
             sortValue: 'Ordenar por valor',
             sortSite: '✓ Ordenado por valor — deshacer',
@@ -263,7 +263,7 @@
             aboutAuthor: 'Autor:',
             aboutBody: [
                 '▸ Qué calcula',
-                'La probabilidad es copias ÷ entradas: SteamGifts imprime cuánta gente entró, pero son las copias las que deciden tu opción, y una fila sin etiqueta de copias es de copia única.',
+                'La probabilidad es copias ÷ entradas, contando la tuya: SteamGifts imprime cuánta gente entró, pero son las copias las que deciden tu opción, y una fila sin etiqueta de copias es de copia única. Mientras no entras, la cuenta del sitio no te incluye, así que se le suma tu entrada —ese es el sorteo en el que estarías—.',
                 'El valor es esa probabilidad ÷ lo que cuesta el sorteo, en porcentaje por punto: cuánta posibilidad compra cada punto. Ese es el número que dice dónde conviene gastar un saldo lleno, y no aparece en ninguna página del sitio.',
                 'Un botón trae a esta página las siguientes a la que estás, respetando la búsqueda y los filtros que ya tengas, para poder leer, valorar y ordenar una búsqueda entera de una vez en vez de de trece en trece.',
                 'Dentro de un sorteo lee también ese: la misma probabilidad y el mismo valor junto a su título y en el widget, además de en cuánto queda tu saldo si entras. Ahí no hay nada con lo que comparar, así que esa píldora no lleva color de rango.',
@@ -272,7 +272,7 @@
                 '• Azul: el término medio.',
                 '• Gris oscuro: lo peor de lo que hay aquí.',
                 '• Gris claro: tu nivel no llega.',
-                'Comparan los sorteos de la página entre sí, no contra umbrales fijos: un 0,4 %/P puede ser lo mejor de una tarde floja y lo peor de una buena.',
+                'Comparan los sorteos de la página entre sí, no contra umbrales fijos: un 0,4 %/P puede ser lo mejor de una tarde floja y lo peor de una buena. Los que ya entraste —el sitio atenúa la fila— conservan su color, pero quedan fuera de esa comparación, de «Mejor» y de lo que está a tu alcance, y al ordenar van al final con los que tu nivel no alcanza: ahí tu saldo ya no se gasta.',
                 '▸ Ajustes que este script da por supuestos',
                 '⚠ No repite ningún filtro del sitio. Eso lo hace SteamGifts del lado del servidor y mejor, en Account → Settings → Giveaways.',
                 '• 2. Hide games you already own → Yes',
@@ -284,7 +284,7 @@
                 'La única vista que sí recorta es «mostrar solo coincidencias», y recorta por tu lista de palabras, que el sitio no conoce. No quita nada: las filas siguen en la página, con su badge y su sitio en el orden, y al desmarcarla vuelven todas.',
                 'Lo único que sí sale de la página es un sorteo que acaba mientras la tienes abierta, igual que se lo llevaría una recarga. En la portada y en las búsquedas, que solo listan sorteos abiertos, se va cuando se le acaba la hora —se mira cada minuto, sin pedir nada: la hora de fin ya viene en la fila—, y solo si la página lo enseñó todavía abierto.',
                 'Y cuando algo casa, aparece al otro lado un segundo panel que las lista. Pulsa una para ir a ella: con veinte páginas cargadas, esa es la diferencia entre encontrar tus tres y bajar buscándolas.',
-                'Y una casilla convierte esas palabras en avisos: cada 15 minutos lee el listado de sorteos entero, página por página, y marca cada uno que casa en el panel de coincidencias —con campana, cuenta y pitido— en cualquier página de SteamGifts que tengas abierta —el foro incluido, que es justo donde no te enterarías por tu cuenta—. Y ya que ha leído esas páginas, las deja cargadas en el listado si estás en la portada sin nada filtrado, que es lo mismo que hace el botón de cargar, gratis. Mientras lo hace, el botón de cargar espera —atenuado y diciéndolo—, para no traer las mismas páginas dos veces; y si ya lo habías pulsado, la pasada le deja el listado al botón. Cada pasada pone además al día los puntos de la cabecera del sitio con esas mismas páginas, que traen tus puntos de ese momento, así que una pestaña que dejas abierta no se queda con la cifra con la que cargó; salvo si la cabecera cambió mientras una página iba y venía —acababas de entrar en algo—, porque entonces lo que enseña es más nuevo. Pita cada 5 segundos hasta que lo marques como visto —ahí mismo, en el panel—, y lo marcado no vuelve a avisar. Lo que encuentra una pestaña, o lo que marcas como visto en ella, vale para todas las de SteamGifts que tengas abiertas, sin pasar por cada una. Esa pasada —el listado entero— la hace también en cada página que abres, no solo cada 15 minutos, y esas no reinician el reloj: el bucle cuenta desde su propia última pasada, así que llega a su hora aunque recargues sin parar. Marcarla o desmarcarla borra los avisos y revisa al momento. No hay notificaciones del escritorio a propósito: el aviso vive en esta pestaña, y pedir permiso de notificaciones no es algo que puedas deshacer desde aquí.',
+                'Y una casilla convierte esas palabras en avisos: cada 15 minutos lee el listado de sorteos entero, página por página, y marca cada uno que casa en el panel de coincidencias —con campana, cuenta y pitido— en cualquier página de SteamGifts que tengas abierta —el foro incluido, que es justo donde no te enterarías por tu cuenta—. Y ya que ha leído esas páginas, las deja cargadas en el listado si estás en la portada sin nada filtrado, que es lo mismo que hace el botón de cargar, gratis. Mientras lo hace, el botón de cargar espera —atenuado y diciéndolo—, para no traer las mismas páginas dos veces; y si ya lo habías pulsado, la pasada le deja el listado al botón. Cada pasada pone además al día los puntos de la cabecera del sitio con esas mismas páginas, que traen tus puntos de ese momento, así que una pestaña que dejas abierta no se queda con la cifra con la que cargó; salvo si la cabecera cambió mientras una página iba y venía —acababas de entrar en algo—, porque entonces lo que enseña es más nuevo. Pita cada 5 segundos hasta que lo marques como visto —ahí mismo, en el panel—, y lo marcado no vuelve a avisar. Lo que encuentra una pestaña, o lo que marcas como visto en ella, vale para todas las de SteamGifts que tengas abiertas, sin pasar por cada una. Esa pasada —el listado entero— la hace también cuando recargas una página a mano y cuando llegas a la portada sin nada filtrado, no solo cada 15 minutos, y esas no reinician el reloj: el bucle cuenta desde su propia última pasada, así que llega a su hora aunque recargues sin parar. Pasar de una página a otra por el resto del sitio no lanza una pasada propia. Cada pasada pone además al día los sorteos de los que ya te avisó —entradas, si ya estás dentro—, y uno que acaba deja de pitar a su hora. Marcarla o desmarcarla borra los avisos y revisa al momento. No hay notificaciones del escritorio a propósito: el aviso vive en esta pestaña, y pedir permiso de notificaciones no es algo que puedas deshacer desde aquí.',
                 'Y otra casilla, esta aparte de las demás: SteamGifts apaga el ⊕ de entrada rápida en los sorteos que tienen descripción, para que los abras y la leas. Marcarla vuelve a encender ese botón —y el ⊖ una vez estás dentro—, entrando con la misma llamada que hace la ficha de ese sorteo. Va apagada por defecto porque esa descripción es donde el creador pone sus condiciones, y desde aquí no las habrás leído. Es además lo único de este script que escribe en el sitio.',
                 '▸ Regalos de Navidad',
                 'Mientras dura el evento de Navidad del sitio —hasta el 25 de diciembre— aparece una casilla más. SteamGifts deja abrir cinco cajas de regalo al día, cada una con un sorteo privado dentro, y muchas piden más nivel del que tienes. Con la casilla puesta, cada 15 minutos —y justo cuando vuelven las cinco aperturas, a las 00:00 UTC— lee la lista que el propio sitio filtra por tu nivel («Available»), y si hoy te quedan aperturas y hay cajas que no abriste, lo avisa en el panel de coincidencias con 🎁, pitido y una marca en el título de la pestaña, en cualquier página de SteamGifts. Un clic en el aviso abre esa lista en otra pestaña —y también el «Click here» del aviso del evento en la portada—, y ahí trae todas sus páginas a la primera y esconde las cajas que ya abriste, para que lo que queda por abrir quepa en una sola vista; cada caja se abre también en otra pestaña, para que la lista siga cargada; es la misma lectura que hace el aviso, y cuenta como la de su cuarto de hora. Marcarlo como visto —o entrar en el evento— lo calla hasta el siguiente reinicio, en todas las pestañas, salvo que aparezca una caja nueva; gastar las cinco del día lo calla solo, y para también la lectura hasta que vuelven: no habría nada que avisar. Al acabar el evento, el sitio quita su menú y la casilla se va con él.',
@@ -294,8 +294,8 @@
                 '⚠ Cuatro cosas salen a la red, y las cuatro solo a este mismo sitio, con tu sesión, igual que si pulsaras un enlace suyo: «Cargar todas las páginas», cuando la pulsas, pide las páginas siguientes a esta; los avisos, si los marcas, leen el listado entero cada 15 minutos —una petición por página, cada 0,7 s, y solo desde una pestaña—; los regalos de Navidad, si los marcas, leen la lista de cajas de tu nivel cada 15 minutos mientras te queden aperturas, al reinicio diario y cuando abres esa lista —para enseñarla entera ahí—, una petición por página, cada 0,7 s; y la entrada rápida forzada, si la marcas, manda una entrada —o una salida— por cada pulsación de ese botón en una fila. Nada más sale de tu navegador, y al autor no se le manda nada de nada.',
                 'Lo que se guarda, en tu propia máquina: tus palabras clave, el idioma que elegiste y cómo dejaste la página —ordenada por valor o no, solo coincidencias o no, huecos vacíos plegados o no, entrada rápida forzada o no, de qué lado está el widget, y si el widget y el panel de coincidencias están plegados—. Con los avisos puestos guarda además la lista de sorteos de los que te avisó y cuáles marcaste como vistos: esa lista es lo que evita que el mismo juego avise dos veces. Con los regalos puestos, guarda la última lectura de la lista de cajas —cuáles siguen sin abrir y si hoy ya gastaste las aperturas— y cuáles estaban cuando marcaste el aviso como visto.',
             ],
-            tipOdds: 'Probabilidad real: {copies} copias repartidas entre {entries} entradas.',
-            tipOddsOne: 'Probabilidad real: una sola copia repartida entre {entries} entradas.',
+            tipOdds: 'Probabilidad real: {copies} copias repartidas entre {entries} entradas, contando la tuya.',
+            tipOddsOne: 'Probabilidad real: una sola copia repartida entre {entries} entradas, contando la tuya.',
             tipCost: 'Cuesta {points}P, así que cada punto compra un {v}% de posibilidad.',
             tipFree: 'No cuesta puntos.',
             tipLevel: 'Tu nivel no llega a este.',
@@ -326,7 +326,7 @@
             kwOnlyEmpty: 'solo coincidencias: ninguna en esta página',
             kwOnlyNeeds: 'Añade antes una palabra: sin ninguna no hay nada que casar y esto vaciaría el listado.',
             alerts: 'Avisarme de los nuevos',
-            alertsTip: 'Cada {mins} minutos lee el listado de sorteos entero —página por página, cada {delay} s, hasta {max} páginas— y pita por cada sorteo que casa con tus palabras clave, en cualquier página de SteamGifts que tengas abierta. Y como esas páginas ya las ha leído, las deja cargadas en el listado cuando estás en la portada sin búsqueda ni filtros, así que tienes el listado entero sin pulsar nada. Esa pasada la hace además cada vez que abres o navegas a una página del sitio —el listado entero, sin mirar cuándo fue la anterior—, así que un listado al que acabas de llegar te llega ya completo y ya revisado. Y no retrasan el reloj: los {mins} minutos son la espera del bucle, contados desde su propia última pasada, así que llega a su hora aunque recargues sin parar. Pita cada {beep} segundos hasta que lo marques como visto, y lo marcado no vuelve a avisar nunca. Marcarla o desmarcarla borra los avisos y revisa al momento, así que encenderla te dice qué hay ahora mismo. Solo una pestaña pregunta. No se manda nada a ninguna otra parte, y no hay notificaciones del escritorio: el aviso vive en esta pestaña.',
+            alertsTip: 'Cada {mins} minutos lee el listado de sorteos entero —página por página, cada {delay} s, hasta {max} páginas— y pita por cada sorteo que casa con tus palabras clave, en cualquier página de SteamGifts que tengas abierta. Y como esas páginas ya las ha leído, las deja cargadas en el listado cuando estás en la portada sin búsqueda ni filtros, así que tienes el listado entero sin pulsar nada. Esa pasada la hace además cuando recargas una página a mano, y cuando llegas a la portada sin búsqueda ni filtros —el listado entero, sin mirar cuándo fue la anterior—, así que ese listado te llega ya completo y ya revisado; pasar de una página a otra por el resto del sitio espera a los {mins} minutos. Y no retrasan el reloj: los {mins} minutos son la espera del bucle, contados desde su propia última pasada, así que llega a su hora aunque recargues sin parar. Pita cada {beep} segundos hasta que lo marques como visto, y lo marcado no vuelve a avisar nunca. Marcarla o desmarcarla borra los avisos y revisa al momento, así que encenderla te dice qué hay ahora mismo. Solo una pestaña pregunta. No se manda nada a ninguna otra parte, y no hay notificaciones del escritorio: el aviso vive en esta pestaña.',
             alertsNeeds: 'Añade antes una palabra: sin ninguna no hay de qué avisar.',
             alertsSeenOne: 'Marcar como visto — no volverá a avisar',
             alertsCount: '{n} de estos han aparecido desde la última vez',
@@ -634,13 +634,21 @@
     // La aritmética de un sorteo en un solo sitio: la comparten una fila del
     // listado y la ficha de la página de un sorteo, que traen los mismos tres
     // datos leídos de sitios distintos.
-    function derive(points, copies, entries) {
-        // Sin entradas todavía, la siguiente en llegar se lleva una copia:
-        // la probabilidad es 1, no una división por cero.
-        const odds = entries > 0 ? Math.min(1, copies / entries) : 1;
+    //
+    // Las entradas que cuentan son las del sorteo CONTIGO dentro (`pool`):
+    // mientras no has entrado, la cifra del sitio no te incluye, y el sorteo
+    // en el que entrarías tiene una más, la tuya. Ya dentro, el sitio ya te
+    // cuenta. Con la cifra pelada, una copia con una entrada salía «seguro»
+    // sin estar tú, y en todos los demás la probabilidad salía un pelo alta.
+    // Sin entradas todavía, la tuya sería la única: seguro, y no una división
+    // por cero. `entries` se queda con la cifra del sitio, que es la que se
+    // guarda y se enseña como tal.
+    function derive(points, copies, entries, entered) {
+        const pool = entries + (entered ? 0 : 1);
+        const odds = pool > 0 ? Math.min(1, copies / pool) : 1;
         return {
-            points, copies, entries, odds,
-            oneIn: entries > 0 ? entries / copies : 1,
+            points, copies, entries, pool, odds,
+            oneIn: pool > 0 ? pool / copies : 1,
             perPoint: points > 0 ? odds / points : null,
         };
     }
@@ -667,9 +675,15 @@
 
         const levelEl = row.querySelector(SEL.level);
         const levelBlocked = !!(levelEl && levelEl.classList.contains(SEL.levelBad));
+        // Ya dentro: la fila apagada con `is-faded` (ver SEL.quickFaded), la
+        // sirva así el sitio o la apague al entrar —el suyo o `quickDone`—.
+        // Ahí el saldo ya no se gasta, así que, como la que tu nivel no
+        // alcanza, no cuenta para «Mejor», ni para «a tu alcance», ni para el
+        // reparto de colores, y en el orden va al final.
+        const entered = !!row.querySelector(SEL.quickFaded);
 
-        return Object.assign(derive(points, copies, entries), {
-            row, name: name.textContent.trim(), levelBlocked,
+        return Object.assign(derive(points, copies, entries, entered), {
+            row, name: name.textContent.trim(), levelBlocked, entered,
             pinned: !!row.closest(SEL.pinned),
         });
     }
@@ -717,7 +731,7 @@
         const entered = !!(remove && !remove.classList.contains('is-hidden'));
 
         const nameEl = heading.querySelector(SEL.gaName);
-        return Object.assign(derive(points, copies, entries), {
+        return Object.assign(derive(points, copies, entries, entered), {
             heading, entered, levelBlocked: false, pinned: false,
             name: nameEl ? nameEl.textContent.trim() : (document.title || '').trim(),
         });
@@ -808,7 +822,7 @@
     }
 
     function tooltipFor(g) {
-        const lines = [tn(g.copies, 'tipOdds', { copies: nf.format(g.copies), entries: nf.format(g.entries) })];
+        const lines = [tn(g.copies, 'tipOdds', { copies: nf.format(g.copies), entries: nf.format(g.pool) })];
         lines.push(g.perPoint === null
             ? t('tipFree')
             : t('tipCost', { points: nf.format(g.points), v: fmtPct(g.perPoint * 100) }));
@@ -819,9 +833,15 @@
     // El color sale de comparar el sorteo con los demás de la misma página,
     // no de umbrales fijos: un 0,4 %/P puede ser lo mejor de una tarde floja
     // y lo peor de una buena.
+    //
+    // Los que ya entraste no entran en la cuenta de los cortes —no son sitio
+    // donde gastar— pero sí reciben su color, que dice cuánto valía; la fila
+    // ya la apaga el sitio. Si en la página no queda otra cosa, se comparan
+    // entre ellos: sin cortes, todos saldrían verdes.
     function rankAll(list) {
-        const values = list
-            .filter(g => !g.levelBlocked && g.perPoint !== null)
+        const ranked = list.filter(g => !g.levelBlocked && g.perPoint !== null);
+        const open = ranked.filter(g => !g.entered);
+        const values = (open.length ? open : ranked)
             .map(g => g.perPoint)
             .sort((a, b) => b - a);
         const at = q => values.length ? values[Math.min(values.length - 1, Math.floor(values.length * q))] : 0;
@@ -915,7 +935,13 @@
         // no se puede gastar. Uno de 5P con 20 entradas daba 1,00 %/P y se
         // ponía primero mientras la línea "Mejor" del widget —que sí los
         // excluye— señalaba otro; esa contradicción era el fallo.
-        if (!!a.levelBlocked !== !!b.levelBlocked) return a.levelBlocked ? 1 : -1;
+        //
+        // Los que ya entraste, igual y por lo mismo: ahí el saldo ya no se
+        // gasta. Van al final junto con los bloqueados, ordenados entre ellos
+        // por valor.
+        const outA = !!(a.levelBlocked || a.entered);
+        const outB = !!(b.levelBlocked || b.entered);
+        if (outA !== outB) return outA ? 1 : -1;
         const av = a.perPoint === null ? Infinity : a.perPoint;
         const bv = b.perPoint === null ? Infinity : b.perPoint;
         if (bv !== av) return bv - av;
@@ -924,7 +950,7 @@
 
     function bestOf(list) {
         return list
-            .filter(g => !g.levelBlocked && !g.pinned)
+            .filter(g => !g.levelBlocked && !g.entered && !g.pinned)
             .slice()
             .sort(byValue)[0] || null;
     }
@@ -1301,6 +1327,9 @@
     }
 
     let beepTimer = null;
+    // Cuántos avisos pintó el último repintado: el reloj de los avisos lo
+    // compara con los que cuentan ahora para notar uno que acaba (ver boot).
+    let alertsPainted = 0;
 
     function startBeeping() {
         if (beepTimer) return;
@@ -1356,8 +1385,15 @@
             && splitKeywords(readKeywords()).positive.length > 0;
     }
 
+    // Un aviso cuyo sorteo ya acabó no cuenta ni pita: no queda nada en lo que
+    // entrar. Sale del panel a su hora, igual que una fila acabada sale del
+    // listado (ver dropEndedRows), pero NO se borra de lo guardado: esa lista
+    // es también la memoria de «de esto ya avisé», y se queda hasta que
+    // caduque como los marcados. Sin hora de fin —un aviso guardado por una
+    // versión anterior, hasta que la pasada lo vuelva a ver— sigue contando.
     function pendingAlerts() {
-        return readAlerts().filter(a => !a.seen);
+        const now = Date.now();
+        return readAlerts().filter(a => !a.seen && !(typeof a.ends === 'number' && a.ends <= now));
     }
 
     function markAlertSeen(code) {
@@ -1423,9 +1459,30 @@
             points: g.points,
             copies: g.copies,
             entries: g.entries,
+            // Si ya estás dentro —para la probabilidad, ver derive— y cuándo
+            // acaba, para dejar de avisar de él a esa hora (ver pendingAlerts).
+            entered: g.entered,
+            ends: rowEndsAt(row),
             found: Date.now(),
             seen: false,
         };
+    }
+
+    // Lo guardado de un aviso es una foto del momento en que se encontró, y
+    // envejece: las entradas suben, entras tú. Cada pasada vuelve a leer esas
+    // mismas filas, así que pone al día con ellas los avisos que ya conocía
+    // —sin tocar su `seen` ni su `found`—. Devuelve si cambió algo, para no
+    // escribir en balde: cada escritura despierta a las demás pestañas.
+    function refreshAlerts(list, known) {
+        let changed = false;
+        list.forEach(a => {
+            const r = known.get(a.code);
+            if (!r) return;
+            ['points', 'copies', 'entries', 'entered', 'ends'].forEach(k => {
+                if (a[k] !== r[k]) { a[k] = r[k]; changed = true; }
+            });
+        });
+        return changed;
     }
 
     // La pasada lee el listado entero de todas formas, así que dejar sus filas
@@ -1440,6 +1497,17 @@
     function canInjectHere() {
         if (isSinglePage() || location.pathname !== '/') return false;
         return !new URL(location.href).search;
+    }
+
+    // Si esta página llegó por una recarga —F5, ⟳ del navegador—, que es la
+    // que fuerza la pasada (ver boot). Lo dice la entrada de navegación del
+    // propio navegador; si no la hay, cuenta como una carga cualquiera, que
+    // es el lado que pide menos.
+    function reloadedByHand() {
+        try {
+            const nav = performance.getEntriesByType('navigation')[0];
+            return !!nav && nav.type === 'reload';
+        } catch (e) { return false; }
     }
 
     // -------- Los puntos, al día sin recargar --------
@@ -1573,6 +1641,8 @@
         const already = new Set(readAlerts().map(a => a.code));
         const seenNow = new Set();
         const fresh = [];
+        // Las filas de los avisos que ya estaban, para ponerlos al día.
+        const known = new Map();
         // Lo que YA está en la página, para no duplicar filas al inyectar.
         const inPage = new Set();
         if (inject) {
@@ -1623,7 +1693,7 @@
                         anchor = node;
                         added++;
                     }
-                    if (already.has(rec.code)) continue;
+                    if (already.has(rec.code)) { known.set(rec.code, rec); continue; }
                     if (matchesKeywords(rec.name, kws)) fresh.push(rec);
                 }
                 pagesDone++;
@@ -1632,7 +1702,10 @@
                 if (!unknown) { more = false; break; }
             }
             if (!rowsSeen) scanFailed = true;
-            if (fresh.length) saveAlerts(readAlerts().concat(fresh));
+            // Se relee al guardar, y no se usa la lista del principio: otra
+            // pestaña puede haber marcado algo como visto mientras tanto.
+            const stored = readAlerts();
+            if (refreshAlerts(stored, known) || fresh.length) saveAlerts(stored.concat(fresh));
             // La hora se apunta también cuando falla: si no, un endpoint roto se
             // reintentaría cada minuto en vez de cada cuarto de hora.
             store(ALERT_LAST_KEY, String(Date.now()));
@@ -1673,15 +1746,13 @@
     }
 
     // `force` salta el cuarto de hora, y lo usan las tres cosas que NO son el
-    // reloj: cargar la página, marcar la casilla y el ⟳. El cuarto de hora
-    // gobierna solo al reloj; al abrir o navegar a una página se revisa
-    // siempre, porque es entonces cuando hay un listado delante que llenar y
-    // cuando quieres saber si apareció algo mientras no mirabas.
+    // reloj: recargar la página a mano —o llegar a la portada sin filtros, que
+    // es el listado que la pasada llena (ver boot)—, marcar la casilla y el ⟳.
+    // Cualquier otra carga va sin forzar, como un tic más.
     //
-    // El turno entre pestañas se respeta en los DOS casos, y es el único freno
-    // que queda: sin él, ir pinchando enlaces por el sitio lanzaría un
-    // recorrido completo por cada navegación. Con él, mientras haya uno en
-    // vuelo —suyo o de otra pestaña— la siguiente carga no pide nada.
+    // El turno entre pestañas se respeta en los DOS casos: mientras haya un
+    // recorrido en vuelo —suyo o de otra pestaña— la siguiente carga no pide
+    // nada.
     //
     // `fromCycle` dice quién llama, y es lo único que puede mover el reloj del
     // cuarto de hora. Las tres cosas que fuerzan recorren el listado entero sin
@@ -2514,7 +2585,8 @@
             if (solo.kw) wrap.appendChild(el('div', 'sgpv-w__line sgpv-w__line--kw', t('gaKwHit')));
             body.appendChild(wrap);
         } else if (plain.length) {
-            const afford = plain.filter(g => !g.levelBlocked && g.points <= acc.points).length;
+            // Los que ya entraste no cuentan: ese gasto ya está hecho.
+            const afford = plain.filter(g => !g.levelBlocked && !g.entered && g.points <= acc.points).length;
             const countEl = el('div', 'sgpv-w__line', tn(plain.length, 'counts', {
                 n: nf.format(plain.length), afford: nf.format(afford),
             }));
@@ -2782,6 +2854,7 @@
     function buildMatchesPanel(list, solo) {
         const old = document.getElementById(MATCH_ID);
         const alerts = alertsOn() ? pendingAlerts() : [];
+        alertsPainted = alerts.length;
 
         // Las coincidencias que están EN la página, por su código: es lo que
         // permite cruzarlas con los avisos y no listar dos veces el mismo
@@ -2803,7 +2876,7 @@
         alerts.slice().sort((a, b) => (b.found || 0) - (a.found || 0)).forEach(a => {
             listed.add(a.code);
             const g = here.get(a.code) || null;
-            items.push({ g, alert: a, name: a.name, num: g || derive(a.points, a.copies, a.entries) });
+            items.push({ g, alert: a, name: a.name, num: g || derive(a.points, a.copies, a.entries, a.entered) });
         });
         here.forEach((g, code) => {
             if (listed.has(code)) return;
@@ -3864,18 +3937,36 @@
         // casilla puesta tienen que sonar igual estando en el foro o en los
         // ajustes, que es justo donde no te enterarías por tu cuenta.
         //
-        // El tic del reloj va sin forzar —ahí sí manda el cuarto de hora—, pero
-        // la revisión de la CARGA fuerza: acabas de llegar a esta página, así
-        // que se llena el listado y se comprueba si apareció algo, sin importar
-        // cuándo fue la última pasada.
+        // El tic del reloj va sin forzar —ahí manda el cuarto de hora—, y la
+        // CARGA fuerza solo en dos casos (ver reloadedByHand):
+        //
+        //   - **Recargar a mano**, que es lo que pidió el usuario el
+        //     2026-08-20: que recargar recorra el listado entero sin mirar el
+        //     reloj, y sin moverlo.
+        //   - **La portada sin búsqueda ni filtros** (canInjectHere): es el
+        //     único listado que la pasada llena, así que llegar a ella sí es
+        //     tener delante algo que completar.
+        //
+        // En el resto de cargas —ir pinchando por el sitio, el foro, una
+        // ficha— la carga es un tic más: pasa si el cuarto de hora venció, y
+        // entonces cuenta como la del bucle. Antes forzaba en todas, y cada
+        // clic por el sitio era un recorrido del listado entero.
         //
         // El reloj del bucle se siembra si no hubiera marca —primera vez con la
         // casilla puesta, o recién actualizado el script—: sin sembrarla vería
         // "hace una eternidad" en su primer tic y recorrería el listado otra vez
         // un minuto después de la pasada de la carga.
         if (alertsOn() && !recall(ALERT_CYCLE_KEY)) store(ALERT_CYCLE_KEY, String(Date.now()));
-        setInterval(() => maybeScanForAlerts(false, true), ALERT_TICK_MS);
-        maybeScanForAlerts(true);
+        setInterval(() => {
+            maybeScanForAlerts(false, true);
+            // Un aviso cuyo sorteo acaba deja de contar a su hora (ver
+            // pendingAlerts), y eso no lo ve ningún observador: es la hora la
+            // que cambia. Si ya no son los que están pintados, se repinta, y
+            // el pitido para con él.
+            if ((alertsOn() ? pendingAlerts().length : 0) !== alertsPainted) repaint();
+        }, ALERT_TICK_MS);
+        if (reloadedByHand() || canInjectHere()) maybeScanForAlerts(true);
+        else maybeScanForAlerts(false, true);
         // Los regalos, en el mismo tic y también antes del corte. La carga NO
         // fuerza aquí, al contrario que arriba: pinchando por el evento para
         // abrir cajas se leería la lista entera en cada caja. Salvo en la
