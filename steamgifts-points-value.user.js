@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         SteamGifts Points Value (odds & cost per giveaway)
 // @namespace    http://tampermonkey.net/
-// @version      1.3.6
+// @version      1.3.7
 // @description  Odds and cost for SteamGifts giveaways. The site shows entries and not your odds —300 entries with ten copies beat 50 with one— and never what those odds are costing you in points, which is the whole question when your balance is finite. This works both out on every row and inside the giveaway, and sorts the listing by them. It reads the site's own pages and enters nothing for you. The rest is in "Learn more" and in the repository.
 // @icon         data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAADAAAAAwCAYAAABXAvmHAAAAAXNSR0IArs4c6QAAAERlWElmTU0AKgAAAAgAAYdpAAQAAAABAAAAGgAAAAAAA6ABAAMAAAABAAEAAKACAAQAAAABAAAAMKADAAQAAAABAAAAMAAAAADbN2wMAAACK0lEQVRoBe1ayUoDQRRMXC8uUYzgggi5iooXLwG/Qv/Bg1cFBf0H8SvyDRERvAgejHdBQT1ExfWgImpVSGQykOlKSHemYR5UZsnjVVX3ZDrT0+lUfWRxOA/kgCVgFRgFOhkPIC8A58AlUAIegbroxdEecAf8xhw30LcNdAP/sYu9uAsP69uqqR/DTtlDA7fQnOnCxyLAa9+3mITgORqY9U15QG+OBpYDJ3zbHU9D8Qsw5Jvyqt4Ce8BX8fSQ7ak6aWZzjeQT4ALgnYA9+An8AM0EG68fyABTAAfQPDADqFHhDN9fGx1/oOomMKJWbyGPo/4O8AU00hE8XyRH8ETUPsW7CnVglQ3wshl0pR487GXlb02R16ESx0h6UxLblPOEOvydGUM1UDJWan+CxKkaYHe6DolTNfDuWj34JE7VAG9rrkPiVA18u1YPPolTNdAB/ZXxycgbZwNG8UxIDEjNZDEp6QGLjSuVTnpAaiaLSUkPWGxcqXSce4AzJsZQDbTy8G8kNyRInKqBPgOZja8lTtXAgA2FhpoSp2qAE6muQ+JUDSy4Vg8+iVM1sIKCrqdV8kqjqQY43beuFGxTzgbqTKi1ombjgt/FcmqRgwVFNhOcpWvn5O4w6k0DrUzuHrZioBmztnOP+Bt4tc1isf49DfAlsq9xRgOnvqqH7jINXHlsgEsPUt6/6OZiigMPe2Efmp9rur1d7BF+6gkvt1mDQ5sv9WoNGLWNXG7zB+tQbrTPTOPxAAAAAElFTkSuQmCC
 // @match        https://www.steamgifts.com/*
@@ -15,7 +15,7 @@
 (function () {
     'use strict';
 
-    const SCRIPT_VERSION = '1.3.6';
+    const SCRIPT_VERSION = '1.3.7';
 
     // ------------------------------------------------------------------
     // i18n
@@ -123,10 +123,12 @@
                 '▸ Christmas gifts',
                 'While the site\u2019s holiday event lasts —until December 25— one more checkbox shows up. SteamGifts lets you open five gift boxes a day, each with a private giveaway inside, and many of them need a higher level than yours. With the checkbox on, every 15 minutes —and right when the five openings come back, at 00:00 UTC— it reads the list the site itself filters by your level ("Available"), and if you still have openings today and there are boxes you have not opened, it says so in the matches panel with 🎁, a beep and a mark in the tab title, on any SteamGifts page. One click on the alert opens that list in a new tab —and so does the "Click here" of the event notice on the front page—, and there it brings all its pages onto the first one and hides the boxes you already opened, so what is left to open fits in one view; each box opens in a new tab too, so the list stays loaded; that is the same reading the alert does, and it counts as its 15-minute one. Marking it as seen —or visiting the event— keeps it quiet until the next reset, in every tab, unless a new box turns up; using up the five of the day quiets it by itself, and stops the reading too until they come back: there would be nothing to alert about. When the event ends the site removes its menu, and the checkbox goes with it.',
                 '⚠ That list filters by level, but it cannot tell whether a box holds a game you already own or have won, one from another region, or one from someone who blacklisted you: the site only says so when you try to open it. So the count may include a box that will not open in the end.',
+                '▸ Prizes you won',
+                'One more checkbox, apart from the keywords: when you win, the trophy in the site\u2019s header shows a number, and on a tab you left open it is easy to miss. With the checkbox on, every 15 minutes it reads your Won page —one request— and, if that trophy says there is something to claim, it says so in the matches panel with 🏆, the game\u2019s name, a beep and a mark in the tab title, on any SteamGifts page. Every page you open already carries the trophy, so when its number changes it reads the Won page right away. One click opens that page in a new tab, where you view the key and mark it received. Marking it as seen —or visiting the Won page— keeps it quiet, in every tab, until you win something else. The count is the site\u2019s own: the script only reads it, and never views a key or marks anything for you.',
                 '▸ Privacy',
                 'Nothing is sent to the author or to any third party. Everything you see on a page is arithmetic on what that page had already printed.',
-                '⚠ Four things go to the network, and all four only to this same site, with your session, exactly as clicking a link on it would: "Load every page", when you press it, asks for the pages after this one; the alerts, if you tick them, read the whole listing every 15 minutes —one request per page, 0.7s apart, and only from one tab—; the Christmas gifts, if you tick them, read the list of boxes at your level every 15 minutes while you have openings left, at the daily reset and when you open that list —to show all of it there—, one request per page, 0.7s apart; and the forced quick entry, if you tick it, sends one entry —or one withdrawal— for each press of that button on a row. Nothing else leaves your browser, and nothing at all is sent to the author.',
-                'What is stored, on your own machine: your keywords, the language you picked, and how you left the page — sorted by value or not, matches only or not, empty gaps folded or not, quick entry forced or not, which side the widget sits on, and whether the widget and the matches panel are folded. With the alerts on it also keeps the list of giveaways it has alerted you about and which ones you marked as seen — that list is what stops the same game from alerting twice. With the gifts on, it keeps the last reading of the box list —which boxes are still unopened and whether today\u2019s openings are used up— and which ones were there when you marked the alert as seen.',
+                '⚠ Five things go to the network, and all five only to this same site, with your session, exactly as clicking a link on it would: "Load every page", when you press it, asks for the pages after this one; the alerts, if you tick them, read the whole listing every 15 minutes —one request per page, 0.7s apart, and only from one tab—; the Christmas gifts, if you tick them, read the list of boxes at your level every 15 minutes while you have openings left, at the daily reset and when you open that list —to show all of it there—, one request per page, 0.7s apart; the prizes you won, if you tick them, read your Won page every 15 minutes and when the trophy in the header changes, one request each time; and the forced quick entry, if you tick it, sends one entry —or one withdrawal— for each press of that button on a row. Nothing else leaves your browser, and nothing at all is sent to the author.',
+                'What is stored, on your own machine: your keywords, the language you picked, and how you left the page — sorted by value or not, matches only or not, empty gaps folded or not, quick entry forced or not, which side the widget sits on, and whether the widget and the matches panel are folded. With the alerts on it also keeps the list of giveaways it has alerted you about and which ones you marked as seen — that list is what stops the same game from alerting twice. With the gifts on, it keeps the last reading of the box list —which boxes are still unopened and whether today\u2019s openings are used up— and which ones were there when you marked the alert as seen. With the prizes on, it keeps the last reading of your Won page —how many prizes are pending and which games— and which ones were there when you marked the alert as seen.',
             ],
             tipOdds: 'Real odds: {copies} copies shared between {entries} entries, counting yours.',
             tipOddsOne: 'Real odds: a single copy shared between {entries} entries, counting yours.',
@@ -213,6 +215,22 @@
             giftListFail: "Page {p} did not answer: these are the boxes that made it, and the site's pages are still below for the rest.",
             giftListCapped: "It stopped at {pages} pages, the limit: the rest are still in the site's pages below.",
             giftListTip: "The site's own \"Available\" list —the boxes your level can open—, with all its pages brought onto this one and the ones you already opened hidden: that is what the Christmas gifts checkbox does here. Each box opens in a new tab, so this list stays loaded. The list cannot tell whether a box holds a game you already own or one from another region: the site only says so when you try to open it.",
+            won: 'Alert me about prizes I won',
+            wonTip: 'Every {mins} minutes it reads your Won page —a single request— and, if the trophy in the site\u2019s header says you have prizes to claim, it alerts in the matches panel with 🏆, the game\u2019s name and a beep, on any SteamGifts page. Every page you open already carries that trophy, so when its number changes it reads the Won page right away instead of waiting. One click on the alert opens that page in a new tab. Marking it as seen —or visiting the Won page— keeps it quiet until you win something else. The number is the site\u2019s own: the script only reads it, and never views a key or marks anything for you.',
+            wonChecking: 'checking your prizes…',
+            wonFail: 'could not read your Won page',
+            wonNone: 'no prizes to claim',
+            wonOpen: '{n} prizes to claim',
+            wonOpenOne: '1 prize to claim',
+            wonLineTip: 'Checked at {time}. What the trophy in the site\u2019s header counts as won and still to claim.',
+            wonNow: 'Check your prizes now',
+            wonHead: 'Prizes to claim',
+            wonHeadTip: 'Giveaways you won that the site still counts as pending: the trophy in its header.',
+            wonSub: 'you won it · view the key and mark it received',
+            wonGoTip: 'Opens your Won page in a new tab —where you view the key and mark it received— and marks this as seen',
+            wonSeenTip: 'Mark as seen — quiet until you win something else',
+            noticesHead: 'Alerts',
+            noticesHeadTip: 'What needs you on SteamGifts right now: prizes to claim and Christmas gifts to open.',
         },
         es: {
             oneIn: '1 de {n}',
@@ -289,10 +307,12 @@
                 '▸ Regalos de Navidad',
                 'Mientras dura el evento de Navidad del sitio —hasta el 25 de diciembre— aparece una casilla más. SteamGifts deja abrir cinco cajas de regalo al día, cada una con un sorteo privado dentro, y muchas piden más nivel del que tienes. Con la casilla puesta, cada 15 minutos —y justo cuando vuelven las cinco aperturas, a las 00:00 UTC— lee la lista que el propio sitio filtra por tu nivel («Available»), y si hoy te quedan aperturas y hay cajas que no abriste, lo avisa en el panel de coincidencias con 🎁, pitido y una marca en el título de la pestaña, en cualquier página de SteamGifts. Un clic en el aviso abre esa lista en otra pestaña —y también el «Click here» del aviso del evento en la portada—, y ahí trae todas sus páginas a la primera y esconde las cajas que ya abriste, para que lo que queda por abrir quepa en una sola vista; cada caja se abre también en otra pestaña, para que la lista siga cargada; es la misma lectura que hace el aviso, y cuenta como la de su cuarto de hora. Marcarlo como visto —o entrar en el evento— lo calla hasta el siguiente reinicio, en todas las pestañas, salvo que aparezca una caja nueva; gastar las cinco del día lo calla solo, y para también la lectura hasta que vuelven: no habría nada que avisar. Al acabar el evento, el sitio quita su menú y la casilla se va con él.',
                 '⚠ Esa lista filtra por nivel, pero no sabe si una caja guarda un juego que ya tienes o que ya ganaste, de otra región o de alguien que te bloqueó: eso el sitio solo lo dice cuando intentas abrirla. Así que la cuenta puede incluir alguna caja que al final no se deja abrir.',
+                '▸ Premios ganados',
+                'Una casilla más, aparte de las palabras clave: cuando ganas, el trofeo de la cabecera del sitio enseña una cifra, y en una pestaña que dejaste abierta es fácil que se te pase. Con la casilla puesta, cada 15 minutos lee tu página de ganados —una petición— y, si ese trofeo dice que hay algo por reclamar, lo avisa en el panel de coincidencias con 🏆, el nombre del juego, pitido y una marca en el título de la pestaña, en cualquier página de SteamGifts. Cada página que abres ya trae el trofeo, así que cuando su cifra cambia lee la página de ganados al momento. Un clic abre esa página en otra pestaña, donde ves la clave y lo marcas recibido. Marcarlo como visto —o entrar en la página de ganados— lo calla, en todas las pestañas, hasta que ganes otra cosa. La cuenta es la del propio sitio: el script solo la lee, y nunca ve una clave ni marca nada por ti.',
                 '▸ Privacidad',
                 'No se envía nada al autor ni a ningún tercero. Todo lo que ves en una página son cuentas sobre lo que esa página ya había impreso.',
-                '⚠ Cuatro cosas salen a la red, y las cuatro solo a este mismo sitio, con tu sesión, igual que si pulsaras un enlace suyo: «Cargar todas las páginas», cuando la pulsas, pide las páginas siguientes a esta; los avisos, si los marcas, leen el listado entero cada 15 minutos —una petición por página, cada 0,7 s, y solo desde una pestaña—; los regalos de Navidad, si los marcas, leen la lista de cajas de tu nivel cada 15 minutos mientras te queden aperturas, al reinicio diario y cuando abres esa lista —para enseñarla entera ahí—, una petición por página, cada 0,7 s; y la entrada rápida forzada, si la marcas, manda una entrada —o una salida— por cada pulsación de ese botón en una fila. Nada más sale de tu navegador, y al autor no se le manda nada de nada.',
-                'Lo que se guarda, en tu propia máquina: tus palabras clave, el idioma que elegiste y cómo dejaste la página —ordenada por valor o no, solo coincidencias o no, huecos vacíos plegados o no, entrada rápida forzada o no, de qué lado está el widget, y si el widget y el panel de coincidencias están plegados—. Con los avisos puestos guarda además la lista de sorteos de los que te avisó y cuáles marcaste como vistos: esa lista es lo que evita que el mismo juego avise dos veces. Con los regalos puestos, guarda la última lectura de la lista de cajas —cuáles siguen sin abrir y si hoy ya gastaste las aperturas— y cuáles estaban cuando marcaste el aviso como visto.',
+                '⚠ Cinco cosas salen a la red, y las cinco solo a este mismo sitio, con tu sesión, igual que si pulsaras un enlace suyo: «Cargar todas las páginas», cuando la pulsas, pide las páginas siguientes a esta; los avisos, si los marcas, leen el listado entero cada 15 minutos —una petición por página, cada 0,7 s, y solo desde una pestaña—; los regalos de Navidad, si los marcas, leen la lista de cajas de tu nivel cada 15 minutos mientras te queden aperturas, al reinicio diario y cuando abres esa lista —para enseñarla entera ahí—, una petición por página, cada 0,7 s; los premios ganados, si los marcas, leen tu página de ganados cada 15 minutos y cuando cambia el trofeo de la cabecera, una petición cada vez; y la entrada rápida forzada, si la marcas, manda una entrada —o una salida— por cada pulsación de ese botón en una fila. Nada más sale de tu navegador, y al autor no se le manda nada de nada.',
+                'Lo que se guarda, en tu propia máquina: tus palabras clave, el idioma que elegiste y cómo dejaste la página —ordenada por valor o no, solo coincidencias o no, huecos vacíos plegados o no, entrada rápida forzada o no, de qué lado está el widget, y si el widget y el panel de coincidencias están plegados—. Con los avisos puestos guarda además la lista de sorteos de los que te avisó y cuáles marcaste como vistos: esa lista es lo que evita que el mismo juego avise dos veces. Con los regalos puestos, guarda la última lectura de la lista de cajas —cuáles siguen sin abrir y si hoy ya gastaste las aperturas— y cuáles estaban cuando marcaste el aviso como visto. Con los premios puestos, guarda la última lectura de tu página de ganados —cuántos premios hay pendientes y de qué juegos— y cuáles estaban cuando marcaste el aviso como visto.',
             ],
             tipOdds: 'Probabilidad real: {copies} copias repartidas entre {entries} entradas, contando la tuya.',
             tipOddsOne: 'Probabilidad real: una sola copia repartida entre {entries} entradas, contando la tuya.',
@@ -379,6 +399,22 @@
             giftListFail: 'La página {p} no respondió: estas son las cajas que sí llegaron, y las páginas del sitio siguen abajo para el resto.',
             giftListCapped: 'Se paró en {pages} páginas, el tope: el resto sigue en las páginas del sitio, abajo.',
             giftListTip: 'La lista «Available» del propio sitio —las cajas que tu nivel deja abrir—, con todas sus páginas traídas a esta y las que ya abriste ocultas: es lo que hace aquí la casilla de los regalos de Navidad. Cada caja se abre en otra pestaña, para que esta lista siga cargada. La lista no sabe si una caja guarda un juego que ya tienes o de otra región: eso el sitio solo lo dice cuando intentas abrirla.',
+            won: 'Avisarme de los premios ganados',
+            wonTip: 'Cada {mins} minutos lee tu página de ganados —una sola petición— y, si el trofeo de la cabecera del sitio dice que tienes premios por reclamar, lo avisa en el panel de coincidencias con 🏆, el nombre del juego y pitido, en cualquier página de SteamGifts. Cada página que abres ya trae ese trofeo, así que cuando su cifra cambia lee la página de ganados al momento en vez de esperar. Un clic en el aviso abre esa página en otra pestaña. Marcarlo como visto —o entrar en la página de ganados— lo calla hasta que ganes otra cosa. La cifra es la del propio sitio: el script solo la lee, y nunca ve una clave ni marca nada por ti.',
+            wonChecking: 'revisando tus premios…',
+            wonFail: 'no se pudo leer tu página de ganados',
+            wonNone: 'nada por reclamar',
+            wonOpen: '{n} premios por reclamar',
+            wonOpenOne: '1 premio por reclamar',
+            wonLineTip: 'Revisado a las {time}. Lo que el trofeo de la cabecera del sitio cuenta como ganado y pendiente.',
+            wonNow: 'Revisar los premios ahora',
+            wonHead: 'Premios por reclamar',
+            wonHeadTip: 'Sorteos que ganaste y que el sitio aún cuenta como pendientes: el trofeo de su cabecera.',
+            wonSub: 'lo ganaste · ver la clave y marcarlo recibido',
+            wonGoTip: 'Abre tu página de ganados en otra pestaña —donde ves la clave y lo marcas recibido— y marca esto como visto',
+            wonSeenTip: 'Marcar como visto: calla hasta que ganes otra cosa',
+            noticesHead: 'Avisos',
+            noticesHeadTip: 'Lo que te espera en SteamGifts ahora mismo: premios por reclamar y regalos de Navidad por abrir.',
         },
     };
 
@@ -478,6 +514,28 @@
         giftNotice: '.giveaway_box_notification',
         giftList: '.giveaway_box_list',
         giftRow: '.giveaway_box_list_row',
+        // El trofeo de la cabecera, verificado con la sesión real el
+        // 2026-12-19 con un premio sin reclamar: `<a title="Giveaways Won"
+        // class="nav__button" href="/giveaways/won"><i class="fa fa-trophy">
+        // </i><div class="nav__notification fade_infinite">1</div></a>`, y su
+        // contenedor pasa de `--inactive` a `--active`. Sin nada pendiente, el
+        // `<a>` va sin la cifra. Está en la cabecera de TODAS las páginas del
+        // sitio, el foro incluido, y solo con la sesión iniciada.
+        wonNav: 'a.nav__button[href="/giveaways/won"]',
+        wonCount: '.nav__notification',
+        // La tabla de «Won», verificada el mismo día con tres filas en los
+        // tres estados que tiene: una por reclamar (el botón «View Key» y sin
+        // respuesta), una recibida (la clave a la vista y ✓ verde en
+        // «Received») y una sin clave marcada «Not Received» (✗ roja). La
+        // respuesta se ve en los iconos de las dos columnas de `gift-feedback`,
+        // pero OJO: la fila por reclamar lleva también los dos iconos, ocultos
+        // con `is-hidden`, listos para cuando respondas; así que cuenta solo
+        // el que se ve. La columna «Verified» lleva otro ✓ verde, fuera de
+        // esas dos columnas, y no es una respuesta tuya.
+        wonRow: '.table__row-outer-wrap',
+        wonName: '.table__column__heading',
+        wonFeedback: '.table__column--gift-feedback',
+        wonAnswered: '.fa-check-circle, .fa-times-circle',
     };
 
     // Tope de puntos de la cuenta: por encima no se acumula nada.
@@ -568,6 +626,14 @@
     // en una sola página, así que quedarse corto es enseñar una lista a medias.
     const GIFT_MAX_PAGES = 40;
     const GIFT_LINE_CLASS = 'sgpv-gl';
+
+    // Avisos de premios ganados por reclamar. Casilla propia, apagada por
+    // defecto como las otras: también sale a la red, aunque sea una página.
+    const WON_ON_KEY = 'sgpv-won-on';
+    const WON_STATE_KEY = 'sgpv-won-state';
+    const WON_SEEN_KEY = 'sgpv-won-seen';
+    const WON_LAST_KEY = 'sgpv-won-last';
+    const WON_PATH = '/giveaways/won';
 
     const nf = new Intl.NumberFormat(LANG === 'es' ? 'es' : 'en');
     // Dos decimales fijos: con parseFloat, un 1,40 %/P se imprimía "1,4", y
@@ -1349,10 +1415,12 @@
     const ORIGINAL_TITLE = document.title;
 
     // La cuenta es la de los avisos de palabras; el 🎁, el de los regalos de
-    // Navidad, que no son sorteos que contar sino una sola cosa que hacer.
-    function paintTitle(pending, gift) {
+    // Navidad, que no son sorteos que contar sino una sola cosa que hacer; y
+    // el 🏆, el de los premios ganados, por lo mismo.
+    function paintTitle(pending, gift, won) {
         const marks = [];
         if (pending > 0) marks.push('(' + nf.format(pending) + ')');
+        if (won) marks.push('🏆');
         if (gift) marks.push('🎁');
         const want = marks.length ? marks.join(' ') + ' ' + ORIGINAL_TITLE : ORIGINAL_TITLE;
         if (document.title !== want) document.title = want;
@@ -2078,6 +2146,194 @@
     }
 
     // ------------------------------------------------------------------
+    // Premios ganados por reclamar
+    // ------------------------------------------------------------------
+    // Cuando ganas, el trofeo de la cabecera enseña una cifra y parpadea, y
+    // eso es todo lo que hace el sitio: en una pestaña olvidada no te
+    // enteras. Con la casilla puesta, el aviso sale en el panel —🏆, el
+    // nombre del juego, la marca del título y el pitido— en cualquier
+    // página del sitio, como los otros dos.
+    //
+    // CUÁNTOS lo dice el trofeo y no el script: es la cuenta del propio
+    // sitio de lo que tiene por pendiente, y viene en la cabecera de cada
+    // página, así que la que tienes delante ya la trae sin pedir nada. La
+    // tabla de «Won» se lee solo para poner nombre a esos pendientes; si
+    // un día no se dejara leer, el aviso sale igual, con la cifra sola.
+    //
+    // Lo que NO está verificado: si la cifra baja al ver la clave o al
+    // marcarlo recibido. El aviso no depende de eso —sale mientras el trofeo
+    // tenga cifra, y se calla al verlo—, pero el nombre sí: por eso cuenta
+    // como pendiente toda fila sin respuesta, haya visto la clave o no, y
+    // se queda con tantas como diga el trofeo, de la más reciente a la más
+    // vieja, que es como el sitio ordena la tabla.
+    //
+    // Marcarlo como visto lo calla hasta que ganes otra cosa: un premio que
+    // no estaba en la lista cuando lo marcaste. Entrar en «Won» cuenta como
+    // haberlo visto: ya estás ahí. Es el mismo criterio que el de los
+    // regalos, sin el reinicio diario, que aquí no existe.
+    //
+    // El reloj es el de los avisos —un tic por minuto, una lectura por
+    // cuarto de hora— y, como el de los regalos, va sin cerrojo entre
+    // pestañas: la marca se escribe ANTES de pedir. Es una sola página.
+
+    function wonOn() {
+        return recall(WON_ON_KEY) === '1';
+    }
+
+    // La cifra del trofeo en `doc`: el número, 0 si el trofeo va sin cifra,
+    // o null si no hay trofeo —sin sesión, o una respuesta que no es una
+    // página del sitio—, que no es lo mismo que «nada por reclamar».
+    function wonCountIn(doc) {
+        const nav = doc.querySelector(SEL.wonNav);
+        if (!nav) return null;
+        const badge = nav.querySelector(SEL.wonCount);
+        return badge ? toNumber(badge.textContent) : 0;
+    }
+
+    // Las filas de «Won» que siguen sin respuesta, en el orden de la tabla.
+    function wonPendingIn(doc) {
+        const out = [];
+        doc.querySelectorAll(SEL.wonRow).forEach(row => {
+            const link = row.querySelector(SEL.wonName);
+            if (!link) return;
+            const answered = Array.from(row.querySelectorAll(SEL.wonAnswered))
+                .some(i => i.closest(SEL.wonFeedback) && !i.closest('.is-hidden'));
+            if (answered) return;
+            const m = String(link.getAttribute('href') || '').match(/\/giveaway\/([^/]+)/);
+            out.push({ code: m ? m[1] : null, name: link.textContent.trim() });
+        });
+        return out;
+    }
+
+    // { ok, count, items } — `count`, la cifra del trofeo; `items`, los
+    // pendientes con nombre, nunca más que `count`.
+    function readWonState() {
+        const s = recallJson(WON_STATE_KEY);
+        return s && typeof s === 'object' && Array.isArray(s.items) ? s : null;
+    }
+
+    // Solo se escribe lo que cambia: cada escritura despierta a las demás
+    // pestañas. Y de paso se poda lo visto: un premio que ya no está
+    // pendiente sale de la lista, y la cifra vista no puede ser mayor que la
+    // de ahora —si no, reclamar uno y ganar otro dejaría la cuenta igual y
+    // el nuevo no avisaría cuando la tabla no se deja leer—.
+    function saveWonState(count, items) {
+        const want = JSON.stringify({ ok: true, count, items: items.slice(0, count) });
+        if (recall(WON_STATE_KEY) !== want) store(WON_STATE_KEY, want);
+        const seen = recallJson(WON_SEEN_KEY);
+        if (!seen) return;
+        const now = new Set(items.slice(0, count).map(i => i.code).filter(Boolean));
+        const next = {
+            count: Math.min(seen.count || 0, count),
+            codes: (Array.isArray(seen.codes) ? seen.codes : []).filter(c => now.has(c)),
+        };
+        const raw = next.count || next.codes.length ? JSON.stringify(next) : null;
+        if (recall(WON_SEEN_KEY) !== raw) store(WON_SEEN_KEY, raw);
+    }
+
+    // Lo último que se supo se conserva, pero marcado: un aviso que calla
+    // porque no supo leer se parece demasiado a «nada por reclamar».
+    function markWonFail() {
+        const prev = readWonState() || { count: 0, items: [] };
+        if (prev.ok === false) return;
+        prev.ok = false;
+        store(WON_STATE_KEY, JSON.stringify(prev));
+    }
+
+    // Lo que hay que avisar AHORA, o null.
+    function wonAlert() {
+        if (!wonOn()) return null;
+        const s = readWonState();
+        if (!s || !s.ok || !(s.count > 0)) return null;
+        const seen = recallJson(WON_SEEN_KEY);
+        if (seen) {
+            const known = new Set(Array.isArray(seen.codes) ? seen.codes : []);
+            const fresh = s.items.some(i => i.code && !known.has(i.code)) || s.count > (seen.count || 0);
+            if (!fresh) return null;
+        }
+        return { n: s.count, names: s.items.map(i => i.name).filter(Boolean) };
+    }
+
+    function markWonSeen() {
+        const s = readWonState();
+        if (!s) return;
+        store(WON_SEEN_KEY, JSON.stringify({
+            count: s.count || 0,
+            codes: s.items.map(i => i.code).filter(Boolean),
+        }));
+    }
+
+    // Lee una página con la cabecera del sitio. Sin trofeo no hay lectura:
+    // devuelve false y no toca nada.
+    function noteWonDoc(doc) {
+        const count = wonCountIn(doc);
+        if (count === null) return false;
+        saveWonState(count, wonPendingIn(doc));
+        return true;
+    }
+
+    let wonChecking = false;
+    let wonRecheck = false;
+
+    async function checkWon() {
+        if (wonChecking) { wonRecheck = true; return; }
+        wonChecking = true;
+        // ANTES de pedir: es lo que ven las demás pestañas. Y se queda aunque
+        // falle, como en los otros dos: un fallo se reintenta al cuarto de
+        // hora, no cada minuto.
+        store(WON_LAST_KEY, String(Date.now()));
+        run();
+        try {
+            const res = await fetch(new URL(WON_PATH, location.origin).toString(), { credentials: 'same-origin' });
+            if (!res.ok) throw new Error(String(res.status));
+            // Una sesión caducada manda a otra parte: eso no es «nada».
+            if (res.url && new URL(res.url).pathname !== WON_PATH) throw new Error('fuera');
+            const doc = new DOMParser().parseFromString(await res.text(), 'text/html');
+            if (!noteWonDoc(doc)) throw new Error('sin trofeo');
+        } catch (e) {
+            markWonFail();
+        } finally {
+            wonChecking = false;
+            run();
+            if (wonRecheck) { wonRecheck = false; maybeCheckWon(true); }
+        }
+    }
+
+    // `force` salta el cuarto de hora: la casilla, el ⟳ y un trofeo que no
+    // cuadra con la última lectura.
+    function maybeCheckWon(force) {
+        if (!wonOn()) return;
+        if (wonChecking) { if (force) wonRecheck = true; return; }
+        if (!force) {
+            const last = parseInt(recall(WON_LAST_KEY), 10) || 0;
+            if (Date.now() - last < ALERT_EVERY_MS) return;
+        }
+        checkWon();
+    }
+
+    // La página que tienes delante ya trae el trofeo. En «Won», la tabla es
+    // esta misma: se lee sin pedir nada, y estar aquí es haber visto el
+    // aviso. En cualquier otra, si la cifra no cuadra con la última lectura,
+    // se lee «Won» YA —para el nombre del juego— en vez de esperar al cuarto
+    // de hora; y si es un cero, ni eso: no hay nada que nombrar.
+    function noteWonPage() {
+        if (!wonOn()) return;
+        if (location.pathname === WON_PATH) {
+            if (noteWonDoc(document)) {
+                store(WON_LAST_KEY, String(Date.now()));
+                markWonSeen();
+            }
+            return;
+        }
+        const n = wonCountIn(document);
+        if (n === null) return;
+        const s = readWonState();
+        if (s && s.ok && s.count === n) return;
+        if (n === 0) saveWonState(0, []);
+        else maybeCheckWon(true);
+    }
+
+    // ------------------------------------------------------------------
     // La lista «Available», entera y sin las abiertas
     // ------------------------------------------------------------------
     // El sitio enseña la lista de tu nivel de 12 en 12, y las cajas que ya
@@ -2453,6 +2709,56 @@
         host.appendChild(line);
     }
 
+    // Todo el año, al contrario que la de los regalos, y en todas las páginas
+    // con widget: es del sitio, no del listado. Misma forma que las otras
+    // dos, con su línea de estado y su ⟳.
+    function buildWonCheck(host) {
+        const row = el('label', 'sgpv-w__check');
+        const box = el('input');
+        box.type = 'checkbox';
+        box.checked = wonOn();
+        box.addEventListener('change', () => {
+            store(WON_ON_KEY, box.checked ? '1' : null);
+            // Borrón y cuenta nueva, como las otras: al volver a encenderla
+            // avisa de lo que haya, aunque ya lo hubieras visto.
+            store(WON_STATE_KEY, null);
+            store(WON_SEEN_KEY, null);
+            store(WON_LAST_KEY, null);
+            run();
+            maybeCheckWon(true);
+        });
+        row.appendChild(box);
+        row.appendChild(el('span', null, t('won')));
+        row.title = t('wonTip', { mins: nf.format(Math.round(ALERT_EVERY_MS / 60000)) });
+        host.appendChild(row);
+
+        if (!wonOn()) return;
+        const s = readWonState();
+        const last = parseInt(recall(WON_LAST_KEY), 10) || 0;
+        let text;
+        let bad = false;
+        if (wonChecking || !s) {
+            text = t('wonChecking');
+        } else if (!s.ok) {
+            text = '⚠ ' + t('wonFail');
+            bad = true;
+        } else {
+            text = s.count > 0 ? tn(s.count, 'wonOpen', { n: nf.format(s.count) }) : t('wonNone');
+        }
+        const line = el('div', 'sgpv-w__line sgpv-w__line--small');
+        if (bad) line.classList.add('sgpv-w__line--short');
+        const label = el('span', null, text);
+        label.title = last ? t('wonLineTip', { time: giftClock(last) }) : t('wonChecking');
+        line.appendChild(label);
+        const now = el('button', 'sgpv-w__now', '⟳');
+        now.type = 'button';
+        now.title = t('wonNow');
+        now.disabled = wonChecking;
+        now.addEventListener('click', () => maybeCheckWon(true));
+        line.appendChild(now);
+        host.appendChild(line);
+    }
+
     function buildOnlyCheck(host, enabled) {
         const row = el('label', 'sgpv-w__check' + (enabled ? '' : ' sgpv-w__check--off'));
         const box = el('input');
@@ -2802,7 +3108,9 @@
         // Esta sí va también en la ficha de un sorteo: los avisos no son del
         // listado que tengas delante, son de lo que aparece en el sitio.
         buildAlertsCheck(body, splitKeywords(readKeywords()).positive.length > 0);
-        // Y la de los regalos, por lo mismo: es del sitio, no del listado.
+        // Y la de los premios y la de los regalos, por lo mismo: son del
+        // sitio, no del listado.
+        buildWonCheck(body);
         buildGiftsCheck(body);
 
         const langRow = el('div', 'sgpv-w__lang');
@@ -2889,17 +3197,25 @@
         giftPainted = !!gift;
         const giftState = giftsOn() ? readGiftState() : null;
         const giftFail = !!giftState && giftState.ok === false;
+        // Y los premios ganados, por lo mismo.
+        const won = wonAlert();
+        const wonState = wonOn() ? readWonState() : null;
+        const wonFail = !!wonState && wonState.ok === false;
 
-        const show = items.length || (alertsOn() && scanFailed) || gift || giftFail;
+        const show = items.length || (alertsOn() && scanFailed) || gift || giftFail || won || wonFail;
         if (!show) {
             if (old) old.remove();
-            paintTitle(0, false);
+            paintTitle(0, false, false);
             stopBeeping();
             return null;
         }
-        // Sin coincidencias que listar, el panel está solo por los regalos, y
-        // llamarlo «Tus coincidencias» con un cero al lado sería mentir.
-        const giftOnly = !items.length && !(alertsOn() && scanFailed);
+        // Sin coincidencias que listar, el panel está solo por los regalos o
+        // los premios, y llamarlo «Tus coincidencias» con un cero al lado
+        // sería mentir. Se titula por lo que lleva; con los dos, «Avisos».
+        const noticeOnly = !items.length && !(alertsOn() && scanFailed);
+        const hasGift = !!gift || giftFail;
+        const hasWon = !!won || wonFail;
+        const headKey = !noticeOnly ? null : (hasWon && !hasGift ? 'wonHead' : (hasGift && !hasWon ? 'giftsHead' : 'noticesHead'));
 
         let panel = old;
         if (!panel) {
@@ -2919,10 +3235,10 @@
         panel.classList.toggle('sgpv-m--min', recall(MMIN_KEY) === '1');
 
         const head = el('div', 'sgpv-m__head');
-        head.appendChild(el('span', 'sgpv-m__title', giftOnly ? t('giftsHead') : t('matches')));
-        head.title = giftOnly ? t('giftsHeadTip') : (alerts.length ? t('matchesAlertTip') : t('matchesTip'));
+        head.appendChild(el('span', 'sgpv-m__title', headKey ? t(headKey) : t('matches')));
+        head.title = headKey ? t(headKey + 'Tip') : (alerts.length ? t('matchesAlertTip') : t('matchesTip'));
         const side = el('span', 'sgpv-m__side');
-        if (!giftOnly) side.appendChild(el('span', 'sgpv-m__count', nf.format(items.length)));
+        if (!noticeOnly) side.appendChild(el('span', 'sgpv-m__count', nf.format(items.length)));
         if (alerts.length) {
             // La campana con su cuenta, aparte del total: "de estos siete, dos
             // son nuevos" es una frase distinta de "hay siete".
@@ -2951,6 +3267,7 @@
         const body = el('div', 'sgpv-m__body');
         if (alertsOn() && scanFailed) body.appendChild(el('div', 'sgpv-m__fail', '⚠ ' + t('alertsFail')));
         if (giftFail) body.appendChild(el('div', 'sgpv-m__fail', '⚠ ' + t('giftsFail')));
+        if (wonFail) body.appendChild(el('div', 'sgpv-m__fail', '⚠ ' + t('wonFail')));
         // El regalo va el primero: es lo único de aquí que caduca hoy.
         if (gift) {
             const item = el('div', 'sgpv-m__item sgpv-m__item--new');
@@ -2979,6 +3296,39 @@
             eye.type = 'button';
             eye.title = t('giftSeenTip');
             eye.addEventListener('click', () => { markGiftsSeen(); run(); });
+            item.appendChild(eye);
+            body.appendChild(item);
+        }
+        // El premio, detrás del regalo: el regalo caduca hoy, y el premio
+        // espera. Como el regalo, es un enlace —a «Won», en otra pestaña—: no
+        // hay fila en esta página a la que saltar. Con un solo premio y su
+        // nombre, el nombre es el titular; con varios, la cuenta, y los
+        // nombres debajo. Sin nombres —la tabla no se dejó leer— va la cuenta
+        // sola, que es la del trofeo y no depende de la tabla.
+        if (won) {
+            const item = el('div', 'sgpv-m__item sgpv-m__item--new');
+            const go = el('a', 'sgpv-m__go');
+            go.href = WON_PATH;
+            inNewTab(go);
+            go.title = t('wonGoTip');
+            go.addEventListener('click', () => {
+                // Como en el regalo: solo se apunta, repintar aquí destruiría
+                // el enlace en mitad del clic.
+                markWonSeen();
+                setTimeout(run, 0);
+            });
+            const single = won.n === 1 && won.names.length === 1;
+            go.appendChild(el('span', 'sgpv-m__name', '🏆 ' + (single
+                ? won.names[0]
+                : tn(won.n, 'wonOpen', { n: nf.format(won.n) }))));
+            go.appendChild(el('span', 'sgpv-m__val', !single && won.names.length
+                ? won.names.join(' · ')
+                : t('wonSub')));
+            item.appendChild(go);
+            const eye = el('button', 'sgpv-m__eye', '👁️');
+            eye.type = 'button';
+            eye.title = t('wonSeenTip');
+            eye.addEventListener('click', () => { markWonSeen(); run(); });
             item.appendChild(eye);
             body.appendChild(item);
         }
@@ -3024,12 +3374,12 @@
         });
         panel.appendChild(body);
 
-        paintTitle(alerts.length, !!gift);
+        paintTitle(alerts.length, !!gift, !!won);
         // El bucle está atado a que HAYA avisos sin marcar, así que se apaga
         // solo en cuanto marcas el último: no hay que pararlo desde cada botón.
         // El regalo cuenta igual, y se calla igual: al verlo, o al gastar las
-        // cinco aperturas del día.
-        if (alerts.length || gift) startBeeping(); else stopBeeping();
+        // cinco aperturas del día. Y el premio: al verlo, o al reclamarlo.
+        if (alerts.length || gift || won) startBeeping(); else stopBeeping();
         return panel;
     }
 
@@ -3929,8 +4279,10 @@
 
     function boot() {
         // Antes del primer pintado: si esta página es del evento, lo que dice
-        // ya cuenta para el aviso que se va a pintar.
+        // ya cuenta para el aviso que se va a pintar. Y el trofeo de la
+        // cabecera, que trae cualquier página, para el de los premios.
         noteGiftPage();
+        noteWonPage();
         run();
         // El reloj de los avisos arranca ANTES del corte por tipo de página, y
         // a propósito: los avisos no son del listado, son del sitio. Con la
@@ -3980,13 +4332,19 @@
             if (!!giftAlert() !== giftPainted) repaint();
         }, ALERT_TICK_MS);
         if (!startGiftView()) maybeCheckGifts(false);
+        // Los premios, también antes del corte y con su propio tic. Si la
+        // carga ya leyó —en «Won», o porque el trofeo no cuadraba—, esta
+        // llamada no pide nada: la marca de la lectura es de ahora.
+        setInterval(() => maybeCheckWon(false), ALERT_TICK_MS);
+        maybeCheckWon(false);
         // Lo que lee o marca otra pestaña. Solo una sondea, y cada una repintaba
         // solo por lo suyo, así que la que no había leído no se enteraba del
         // aviso hasta su siguiente repintado —en el foro, ninguno— y la que no
         // lo había marcado seguía pitando por algo ya visto. El evento `storage`
         // llega a todas las pestañas MENOS a la que escribió, que ya se repinta
         // sola. `key` nulo es que se vació el almacenamiento entero.
-        const SHARED_KEYS = [ALERT_KEY, ALERT_ON_KEY, GIFT_STATE_KEY, GIFT_SEEN_KEY, GIFT_ON_KEY];
+        const SHARED_KEYS = [ALERT_KEY, ALERT_ON_KEY, GIFT_STATE_KEY, GIFT_SEEN_KEY, GIFT_ON_KEY,
+            WON_STATE_KEY, WON_SEEN_KEY, WON_ON_KEY];
         window.addEventListener('storage', ev => {
             if (ev.key === null || SHARED_KEYS.includes(ev.key)) repaint();
         });
